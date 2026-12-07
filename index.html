@@ -26,6 +26,8 @@ a{color:inherit}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+a.panobtn{display:inline-block;margin:14px 0;padding:12px 18px;border-radius:12px;background:var(--ink,#2b2b2b);color:#fff;text-decoration:none;font-weight:700}
+.prevtag{display:inline-block;background:#ffe9a8;color:#5a4300;padding:4px 10px;border-radius:8px;font-weight:700;margin:0 0 10px}
 h3.sec{font-size:20px;margin:22px 0 6px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
 .vid{margin:14px auto;border-radius:14px;overflow:hidden;background:#000}.vid iframe{width:100%;border:0;display:block}.vid.ig{max-width:420px}.vid.ig iframe{height:640px;background:#fff}.vid.yt iframe{aspect-ratio:16/9;height:auto}
@@ -320,7 +322,7 @@ function thumb(p){if(p.photos&&p.photos.length)return `<img src="${esc(p.photos[
 const chips=p=>p.amen?`<div class="chips">${p.amen.map(a=>`<span>${esc(a)}</span>`).join("")}</div>`:"";
 function renderList(){
   const v=visible();
-  document.getElementById('cards').innerHTML=v.length?v.map(p=>`<a class="card" href="#${esc(p.id)}" data-id="${esc(p.id)}"><div class="thumb">${thumb(p)}</div><div><div class="meta"><span class="tag" style="background:${TYPES[p.type].c}">${TYPES[p.type].label}</span><span>${esc(p.region)}</span></div><h3>${esc(p.name)}</h3><p>${esc(p.short)}</p>${chips(p)}</div></a>`).join(''):`<div class="empty">לא נמצאו מקומות. נסה חיפוש אחר.</div>`;
+  document.getElementById('cards').innerHTML=v.length?v.map(p=>`<a class="card" href="#${esc(p.id)}" data-id="${esc(p.id)}"><div class="thumb">${thumb(p)}</div><div><div class="meta"><span class="tag" style="background:${TYPES[p.type].c}">${TYPES[p.type].label}</span><span>${esc(p.region)}</span></div><h3>${p.hiddenRow?"🔒 ":""}${esc(p.name)}</h3><p>${esc(p.short)}</p>${chips(p)}</div></a>`).join(''):`<div class="empty">לא נמצאו מקומות. נסה חיפוש אחר.</div>`;
   drawMap();
 }
 document.getElementById('filters').innerHTML=[["all","הכול"],...Object.entries(TYPES).map(([k,t])=>[k,t.label])].map(([k,l])=>`<button data-f="${k}" aria-pressed="${k==="all"}">${l}</button>`).join('');
@@ -354,10 +356,10 @@ function renderPage(p){
   const soon=p.soon?`<div class="soon"><h3 style="font-size:22px;margin-bottom:6px">המשחק בבנייה</h3>בקרוב אפשר יהיה לשחק כאן ישירות מהטלפון, עם GPS וסריקת QR, בלי הרשמה.</div>`:'';
   document.getElementById('pagebody').innerHTML=`<button class="back" id="back">→ חזרה למפה</button>
   <div class="meta"><span class="tag" style="background:${TYPES[p.type].c}">${TYPES[p.type].label}</span><span>${esc(p.region)}</span></div>
-  <h1>${esc(p.name)}</h1><p class="lead">${esc(p.short)}</p>
+  <h1>${esc(p.name)}</h1>${p.hiddenRow?'<p class="prevtag">🔒 טיוטה – לא מוצג באתר עד אישור</p>':''}<p class="lead">${esc(p.short)}</p>
   <div class="banner">${thumb(p)}</div>
   ${chips(p)}<div class="facts">${f}</div>
-  ${(p.text||'').split(/\n+/).map(t=>t.trim()).filter(Boolean).map(t=>/^##\s*/.test(t)?`<h3 class="sec">${esc(t.replace(/^##\s*/,''))}</h3>`:`<p>${esc(t)}</p>`).join('')}${photosHTML(p)}${videoHTML(p.video)}${credit}${see}${p.pano?panoHTML():''}${p.type==='overlook'?galHTML():''}${soon}
+  ${(p.text||'').split(/\n+/).map(t=>t.trim()).filter(Boolean).map(t=>/^##\s*/.test(t)?`<h3 class="sec">${esc(t.replace(/^##\s*/,''))}</h3>`:`<p>${esc(t)}</p>`).join('')}${p.panoUrl?`<a class="panobtn" href="${esc(p.panoUrl)}" target="_blank" rel="noopener">🔭 פנורמה מאוירת: מה רואים מכאן ←</a>`:''}${photosHTML(p)}${videoHTML(p.video)}${credit}${see}${p.pano?panoHTML():''}${p.type==='overlook'?galHTML():''}${soon}
   <a class="go" href="https://www.google.com/maps?q=${p.lat},${p.lon}">ניווט למקום ↗</a>`;
   document.getElementById('back').onclick=()=>{location.hash="list"};
   if(p.pano)initPano(p);
@@ -446,17 +448,18 @@ const SHEET='1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo';
 const TMAP={"מסלול":"trail","מים":"water","תצפית":"overlook","פרגולה":"fire","פרגולות":"fire","משחק":"game","עגלת קפה":"coffee","עגלות קפה":"coffee","קפה":"coffee"};
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 const list=v=>(v||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+const PREV=/[?&]preview/.test(location.search);
 async function loadSheet(){
   try{
     const res=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('מקומות')}&t=${Date.now()}`);
     if(!res.ok)return;const rows=parseCSV(await res.text());if(rows.length<2)return;
     const out=[];
     for(const c of rows.slice(1)){
-      const [id,show,name,typ,region,local,loc,short,text,facts,amen,see,notes,video,photos]=c.map(x=>(x||'').trim());
-      if(!id||!name||show!=='כן')continue;const type=TMAP[typ];if(!type)continue;
+      const [id,show,name,typ,region,local,loc,short,text,facts,amen,see,notes,video,photos,pano]=c.map(x=>(x||'').trim());
+      if(!id||!name||(show!=='כן'&&!(PREV&&show==='לא')))continue;const type=TMAP[typ];if(!type)continue;
       const m=loc.replace(/'/g,'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);if(!m)continue;
       const f={};(facts||'').split(/[;\n]/).forEach(x=>{const i=x.indexOf(':');if(i>0)f[x.slice(0,i).trim()]=x.slice(i+1).trim()});
-      out.push({id,type,name,region,local:local==='כן',lat:+m[1],lon:+m[2],short,text,facts:f,amen:list(amen).length?list(amen):null,see:list(see).length?list(see):null,pano:PANO[id]||null,src:((notes||'').match(/https?:\/\/[^\s)]+/)||[])[0],srcName:/ואדי זרקא/.test(notes||'')?'מפת מעיינות ואדי זרקא של גבעת אור בנימין':'',soon:type==='game'&&/בנייה/.test(facts),video:video||'',photos:(photos||'').split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>/^https?:/.test(x)?x:'img/'+x.replace(/^img\//,''))});
+      out.push({id,type,name,region,local:local==='כן',lat:+m[1],lon:+m[2],short,text,facts:f,amen:list(amen).length?list(amen):null,see:list(see).length?list(see):null,pano:PANO[id]||null,src:((notes||'').match(/https?:\/\/[^\s)]+/)||[])[0],srcName:/ואדי זרקא/.test(notes||'')?'מפת מעיינות ואדי זרקא של גבעת אור בנימין':'',hiddenRow:show!=='כן',soon:type==='game'&&/בנייה/.test(facts),video:video||'',panoUrl:(pano||'').trim(),photos:(photos||'').split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>/^https?:/.test(x)?x:'img/'+x.replace(/^img\//,''))});
     }
     if(!out.length)return;
     PLACES=out;renderStats();renderList();route();
