@@ -87,6 +87,7 @@ button{font:inherit;cursor:pointer}
 .pin{cursor:pointer}.pin circle{transition:r .15s}.pin:hover circle.dot,.pin.on circle.dot{r:11}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 4px 0}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+.sprtog{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:8px 4px 0;min-height:32px;cursor:pointer}.sprtog input{width:18px;height:18px}
 .note{font-size:13px;color:var(--mute);margin:6px 4px 0}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .filters button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
@@ -110,6 +111,7 @@ button{font:inherit;cursor:pointer}
     <div class="filters" id="views"><button data-v="local" aria-pressed="true">מזרח בנימין</button><button data-v="all" aria-pressed="false">כל הארץ</button></div>
     <div class="fig" id="fig"><svg id="mapsvg" role="img" aria-label="מפת ארץ ישראל עם המקומות שביקרתי בהם"></svg><div id="lmap"></div></div>
     <div class="legend" id="legend"></div>
+    <label class="sprtog" id="sprtog" hidden><input type="checkbox" id="sprchk"> להציג את כל המעיינות (OpenStreetMap)</label>
     <p class="note" id="mapnote">מפה סכמטית. באתר עצמו תופיע כאן מפה אמיתית שאפשר להגדיל.</p>
   </div>
   <div id="list">
@@ -418,7 +420,13 @@ function drawReal(){
     L.circleMarker([p.lat,p.lon],{radius:9,color:'#fff',weight:2.5,fillColor:col,fillOpacity:1}).addTo(LG)
      .bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.short)}<br><a href="#${esc(p.id)}">לדף המקום ←</a>`)});
 }
-window.addEventListener('load',()=>{realMap();drawReal()});
+window.addEventListener('load',()=>{realMap();drawReal();
+  const tog=document.getElementById('sprtog'),chk=document.getElementById('sprchk');let SL=null;
+  if(window.L&&LM){tog.hidden=false;chk.onchange=async()=>{
+    if(!chk.checked){if(SL)LM.removeLayer(SL);return}
+    if(!SL){try{const d=await (await fetch('springs.json')).json();SL=L.layerGroup(d.map(([n,la,lo])=>L.circleMarker([la,lo],{radius:4,color:'#3D7EA6',weight:1,fillColor:'#9cc9e0',fillOpacity:.9}).bindPopup(`<b>${esc(n)}</b><br>מעיין (OpenStreetMap)<br><a href="https://www.google.com/maps?q=${la},${lo}">ניווט ↗</a>`)))}catch(_){chk.checked=false;return}}
+    SL.addTo(LM)}}
+});
 /* ===== טעינת המקומות מגיליון Google ===== */
 const SHEET='1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo';
 const TMAP={"מסלול":"trail","מים":"water","תצפית":"overlook","פרגולה":"fire","פרגולות":"fire","משחק":"game","עגלת קפה":"coffee","עגלות קפה":"coffee","קפה":"coffee"};
