@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>על הדרך</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* VOICE: מחברת שטח של מורה דרך — חמה, אישית, מדויקת
+   IDEA: יומן מסע מצויר: נייר, צבעי מים, מפה מסומנת ביד
+   PICTURE: נוף שכבות של הרי השומרון יורדים אל הבקעה, ומפת הארץ עם הנקודות
+   COLOUR and TYPE: נייר, ירוק זית דומיננטי, כחול מים, אוכרה חדה; Frank Ruhl Libre + Assistant
+   LAYOUT: פס כותרת עם נוף, ואז מפה + רשימת מקומות, דף לכל מקום */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3EDE0,#1B1D16);--paper:light-dark(#FBF7EE,#24271D);--ink:light-dark(#2A2619,#EEE7D6);--mute:light-dark(#6B6450,#B3AB95);
+--olive:light-dark(#3F4A2A,#A9B884);--water:light-dark(#3D7EA6,#7FB3CB);--ochre:light-dark(#C98A10,#E8B23E);--clay:light-dark(#B5552F,#E08A62);--berry:light-dark(#A33A5C,#E07C9C);--line:light-dark(#DCD2BC,#3A3D30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{font:900 22px/1.05 "Frank Ruhl Libre",serif;text-decoration:none;display:flex;align-items:center;gap:8px}.logo small{display:block;font:600 13px Assistant,sans-serif;color:var(--mute)}
+.top nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.top nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;color:var(--mute)}
+.top nav a:hover{background:var(--paper);color:var(--ink)}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 4l3 9-3 9-3-9z" fill="var(--ochre)"/></svg><span>על הדרך<small>רן רשף · מורה דרך</small></span></a>
+  <nav><a href="#map">מפה</a><a href="#list">מקומות</a><a href="#about">עליי</a></nav>
+</div></header>
+
+<style>
+.hero{position:relative;background:var(--olive);color:#F6F0E1;overflow:hidden}
+.hero .wrap{position:relative;z-index:2;padding:clamp(40px,7vw,96px) max(5vw,16px) clamp(150px,20vw,260px)}
+.hero h1{font-size:clamp(40px,6vw,64px);font-weight:900;color:#F6F0E1}
+.hero p{max-width:34em;font-size:19px;margin:14px 0 0;opacity:.92}.who{font-weight:700;font-size:17px;color:#F2C35A;margin-bottom:8px}.verse{font:500 20px "Frank Ruhl Libre",serif;margin-top:10px}.verse span{font:14px Assistant,sans-serif;opacity:.75}
+.hero svg{position:absolute;inset:auto 0 0 0;width:100%;height:72%;z-index:1}
+.stats{display:flex;gap:28px;margin-top:22px;flex-wrap:wrap}
+.stats b{display:block;font:900 34px "Frank Ruhl Libre",serif;color:#F2C35A}
+.stats span{font-size:14px;opacity:.85}
+</style>
+<section class="hero">
+  <div class="wrap">
+    <div class="who">רן רשף · מורה דרך</div>
+    <h1>על הדרך</h1>
+    <p>מסלולים, מעיינות, תצפיות, פרגולות ומשחקי שטח. בעיקר במזרח בנימין, בין כוכב השחר למדבר, ועוד כמה מקומות מיוחדים מכל הארץ.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <svg viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F4A2A" stop-opacity="0"/><stop offset="1" stop-color="#E7B866" stop-opacity=".35"/></linearGradient>
+      <linearGradient id="r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8F7A55"/><stop offset="1" stop-color="#6E5C3E"/></linearGradient>
+      <linearGradient id="r2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F7A4C"/><stop offset="1" stop-color="#4E5834"/></linearGradient>
+    </defs>
+    <rect width="1200" height="300" fill="url(#sky)"/>
+    <circle cx="300" cy="120" r="46" fill="#F2C35A" opacity=".9"/>
+    <path d="M0 150 L120 135 L260 150 L420 128 L600 142 L800 120 L1000 138 L1200 125 V300 H0Z" fill="#B9A27A" opacity=".55"/>
+    <path d="M0 175 C150 150 250 185 380 165 S620 140 760 170 S1000 150 1200 172 V300 H0Z" fill="url(#r1)" opacity=".85"/>
+    <path d="M0 175 C150 150 250 185 380 165 S620 140 760 170 S1000 150 1200 172" fill="none" stroke="#F2D9A6" stroke-width="2" opacity=".5"/>
+    <path d="M0 225 C120 200 260 240 420 212 S700 230 860 205 S1080 228 1200 210 V300 H0Z" fill="url(#r2)"/>
+    <path d="M0 262 C200 245 380 275 600 255 S960 270 1200 250 V300 H0Z" fill="#2E3720"/>
+    <g fill="#2E3720"><circle cx="880" cy="198" r="9"/><circle cx="896" cy="202" r="7"/><circle cx="160" cy="210" r="8"/><circle cx="174" cy="214" r="6"/><circle cx="560" cy="216" r="7"/></g>
+    <g transform="translate(1010 186)"><path d="M0 0 L5 -16 L10 0Z" fill="#F6F0E1"/><rect x="4" y="-24" width="2" height="9" fill="#F6F0E1"/></g>
+  </svg>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.mapcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;position:sticky;top:76px}
+.mapcard h2{font-size:28px;margin:4px 4px 10px}
+.fig{position:relative;aspect-ratio:3/4.6;max-height:78vh;margin:0 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{cursor:pointer}.pin circle{transition:r .15s}.pin:hover circle.dot,.pin.on circle.dot{r:11}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 4px 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+.note{font-size:13px;color:var(--mute);margin:6px 4px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.filters button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);margin-bottom:12px}
+.cards{display:grid;gap:14px}
+.card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.card:hover,.card.on{transform:translateY(-2px);box-shadow:0 8px 22px -12px rgba(40,30,10,.45)}
+.thumb{border-radius:10px;aspect-ratio:1;overflow:hidden}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips span{font-size:13px;font-weight:600;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:6px;padding:2px 8px}
+.card h3{font-size:22px;margin:2px 0 4px}
+.meta{font-size:14px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
+.tag{font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;color:#fff}
+.card p{margin:6px 0 0;font-size:16px}
+.empty{padding:30px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px}
+.sample{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.mapcard{position:static}.fig{max-height:62vh}}
+</style>
+<section class="band" id="map"><div class="wrap main">
+  <div class="mapcard">
+    <h2>המפה שלי</h2>
+    <div class="filters" id="views"><button data-v="local" aria-pressed="true">מזרח בנימין</button><button data-v="all" aria-pressed="false">כל הארץ</button></div>
+    <div class="fig" id="fig"><svg id="mapsvg" role="img" aria-label="מפת ארץ ישראל עם המקומות שביקרתי בהם"></svg></div>
+    <div class="legend" id="legend"></div>
+    <p class="note">מפה סכמטית. בגרסה המלאה תהיה כאן מפה טופוגרפית שאפשר להגדיל.</p>
+  </div>
+  <div id="list">
+    <input class="search" id="q" type="search" placeholder="חיפוש מקום, אזור או נושא…" aria-label="חיפוש">
+    <div class="filters" id="filters"></div>
+    <div class="cards" id="cards"></div>
+    <p class="sample">המקומות כאן הם דוגמאות, כדי לראות איך האתר נראה. את הפרטים שלהם נחליף בשלך.</p>
+  </div>
+</div></section>
+
+<style>
+.page{display:none}
+body.detail .page{display:block}body.detail #map,body.detail .hero{display:none}
+.page .wrap{max-width:860px}
+.back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mute);font-weight:600;padding:10px 0;min-height:44px}
+.page h1{font-size:clamp(34px,5vw,52px);margin:8px 0 10px}
+.page .lead{font-size:20px;margin:0 0 22px}
+.banner{border-radius:16px;overflow:hidden;aspect-ratio:16/7;margin-bottom:24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 26px}
+.page .chips{margin:0 0 22px}.page .chips span{font-size:15px;padding:5px 12px}.facts div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.page h2{font-size:28px;margin:28px 0 8px}
+.page ul{padding-inline-start:20px}
+.go{display:inline-flex;align-items:center;gap:8px;background:var(--olive);color:var(--bg);text-decoration:none;font-weight:700;border-radius:10px;padding:12px 18px;min-height:44px;margin-top:10px}
+.pano{position:relative;background:#cfe0e8;border-radius:16px;overflow:hidden;height:clamp(240px,42vw,380px);touch-action:pan-y;cursor:grab;user-select:none;margin-bottom:10px}
+.pano:fullscreen{border-radius:0;height:100vh}
+.pano svg{position:absolute;top:0;height:100%;left:0;direction:ltr}
+.pano .hd{position:absolute;top:10px;inset-inline-start:50%;transform:translateX(50%);background:rgba(20,22,14,.72);color:#fff;border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;z-index:2;white-space:nowrap}
+.pano .ctr{position:absolute;top:0;bottom:0;left:50%;width:0;border-left:2px dashed rgba(255,255,255,.7);z-index:1}
+.pbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pbar button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:600}
+.pmsg{font-size:14px;color:var(--mute);margin:0 0 20px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gal div{border:1.5px dashed var(--line);border-radius:12px;padding:16px;color:var(--mute);font-size:15px;background:var(--paper)}
+.gal b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.soon{background:color-mix(in srgb,var(--ochre) 18%,var(--paper));border:1.5px solid var(--ochre);border-radius:14px;padding:18px 20px}
+</style>
+<main class="page band" id="page"><div class="wrap" id="pagebody"></div></main>
+
+<style>
+.about{background:var(--paper);border-top:1px solid var(--line)}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}
+.about h2{font-size:32px;margin-bottom:10px}
+footer{padding:22px max(5vw,16px);font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:700px){.about .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band about" id="about"><div class="wrap">
+  <div><h2>מי אני</h2><p>רן רשף, מורה דרך ומחנך. אני מטייל, מדריך ובונה משחקי שטח. באתר הזה אני אוסף את המקומות שאהבתי, את התצפיות שכדאי להכיר ואת המשחקים שבניתי, כדי שגם אתם תוכלו לצאת אליהם.</p></div>
+  <div><h2>מה בדרך</h2><p>מפה טופוגרפית מלאה, פנורמות מצוירות לכל תצפית, ומשחקי "חפש את המטמון" שעובדים בטלפון עם GPS וסריקת QR, בלי הרשמה ובלי אפליקציה.</p></div>
+</div></section>
+<footer>על הדרך · רן רשף, מורה דרך · כל הזכויות שמורות</footer>
+
+<script>
+{
+/* ===== כאן מוסיפים מקומות. כל מקום = שורה אחת ברשימה ===== */
+const PLACES=[
+ {id:"kochav-game",type:"game",name:"חפשו את הכוכב",region:"מזרח בנימין",local:true,lat:31.957,lon:35.343,
+  short:"משחק חיפוש מטמון בכוכב השחר: תחנות, חידות ומשימות בשטח.",
+  text:"משחק שטח לקבוצות ולמשפחות. עוברים בין תחנות בכוכב השחר ובסביבתו, פותרים חידות ופותחים את התחנה הבאה לפי מיקום או קוד QR.",
+  facts:{"משך":"כשעתיים","מתאים ל":"משפחות וקבוצות","מצב":"בבנייה"},soon:true},
+ {id:"kochav-overlook",type:"overlook",name:"תצפית מכוכב השחר מזרחה",region:"מזרח בנימין",local:true,lat:31.951,lon:35.362,
+  short:"מבט מקצה רכס ההר אל מדבר יהודה, בקעת הירדן והרי גלעד.",
+  text:"מהשוליים המזרחיים של כוכב השחר הקרקע צונחת אל מדבר יהודה. ביום צלול רואים את בקעת הירדן ואת הרי גלעד מעבר לירדן, ובשקיעה ההרים ממול נצבעים ורוד.",
+  facts:{"הגעה":"ברכב עד הנקודה","זמן מומלץ":"שעת השקיעה","קושי":"קל"},amen:["חניה","מתאים למשפחות"],
+  see:["בקעת הירדן","הרי גלעד","מדבר יהודה","ים המלח (ביום צלול)"],
+  pano:[["יריחו",31.857,35.444],["הר נבו",31.768,35.725],["ים המלח",31.70,35.53],["סרטבה",32.097,35.462],["ג׳בל אושע",32.08,35.73],["עמאן",31.95,35.93],["הר הזיתים",31.778,35.244],["בעל חצור",31.985,35.295],["נחל פרת",31.83,35.36]]},
+ {id:"prat-trail",type:"trail",name:"נחל פרת: מעין פרת לעין מבוע",region:"מזרח בנימין",local:true,lat:31.836,lon:35.335,
+  short:"מסלול לאורך נחל זורם, בין מעיינות, מנזר תלוי בצוק ובריכות.",
+  text:"אחד המסלולים היפים באזור. הולכים לאורך הנחל, בין צמחיית מים וצוקים, ממעיינות עין פרת ועד עין מבוע. בחורף ובאביב יש הרבה מים, ובקיץ יוצאים מוקדם בבוקר.",
+  facts:{"אורך":"כ-7 ק\"מ, קווי","משך":"4–5 שעות","קושי":"בינוני"},amen:["מים בדרך","צל חלקי","צריך רכב באיסוף"]},
+ {id:"mabua",type:"water",name:"עין מבוע",region:"מזרח בנימין",local:true,lat:31.843,lon:35.356,
+  short:"מעיין שפועם: המים יוצאים בגלים, ונוצרות בריכות ומפל קטן.",
+  text:"מעיין מיוחד שהמים בו נובעים לסירוגין. אחרי חורף גשום יש בריכה למרגלות המפל. בודקים לפני היציאה אם יש מים.",
+  facts:{"עונה":"חורף ואביב","הגעה":"הליכה קצרה מהחניה","טבילה":"בבריכה, לפי כמות המים"},amen:["רחצה","צל","חניה"]},
+ {id:"fire-spot",type:"fire",name:"פרגולה ליד כוכב השחר",region:"מזרח בנימין",local:true,lat:31.962,lon:35.352,
+  short:"מקום לעצור עם המשפחה: פרגולה, צל ונוף אל המדבר.",
+  text:"פינה שקטה לארוחה בחוץ. יש מקום להדליק מדורה או מנגל, ובערב רואים את אורות הבקעה.",
+  facts:{"מתאים ל":"משפחות וקבוצות קטנות","זמן מומלץ":"אחר הצהריים"},amen:["פרגולה","מותר מנגל","מדורה","חניה צמודה"]},
+ {id:"jerusalem-gates",type:"trail",name:"סיור בשערי ירושלים",region:"ירושלים",lat:31.7767,lon:35.2297,
+  short:"סיבוב סביב חומות העיר העתיקה ושעריה, עם משימות בכל שער.",
+  text:"מסלול רגלי לאורך חומות העיר העתיקה, משער יפו דרך שער ציון ושער האשפות ועד שער שכם. בכל שער עוצרים לסיפור, להתבוננות ולמשימה קטנה.",
+  facts:{"אורך":"כ-4 ק\"מ","משך":"3–4 שעות","קושי":"קל"}},
+ {id:"tel-hazor",type:"trail",name:"תל חצור",region:"גליל עליון",lat:33.017,lon:35.568,
+  short:"העיר הגדולה של כנען, מפעל המים והשער מימי שלמה.",
+  text:"אחד התלים החשובים בארץ. יורדים אל מפעל המים העתיק, עומדים בשער העיר מימי שלמה ומבינים למה חצור הייתה \"ראש כל הממלכות האלה\".",
+  facts:{"משך":"שעתיים","קושי":"קל","כניסה":"בתשלום (רשות הטבע והגנים)"}}
+];
+/* ================================================================ */
+const TYPES={trail:{label:"מסלול",c:"var(--olive)"},water:{label:"מים",c:"var(--water)"},overlook:{label:"תצפית",c:"var(--clay)"},fire:{label:"פרגולות",c:"var(--ochre)"},game:{label:"משחק",c:"var(--berry)"}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+let filter="all",query="",view="local";
+
+/* קווי מתאר סכמטיים של הארץ (קו אורך, קו רוחב) */
+const OUT=[[35.105,33.09],[34.96,32.83],[34.94,32.69],[34.85,32.33],[34.76,32.08],[34.64,31.80],[34.55,31.67],[34.22,31.32],[34.27,31.22],[34.55,30.60],[34.90,29.49],[34.98,29.55],[35.15,30.05],[35.33,30.62],[35.40,31.05],[35.42,31.30],[35.47,31.55],[35.55,31.76],[35.57,32.10],[35.57,32.40],[35.58,32.70],[35.65,32.70],[35.85,32.75],[35.82,33.30],[35.62,33.25],[35.57,33.28],[35.40,33.07],[35.105,33.09]];
+const DEAD=[[35.40,31.05],[35.36,31.25],[35.39,31.45],[35.45,31.70],[35.55,31.76],[35.57,31.50],[35.52,31.20],[35.45,31.05]];
+const KIN=[[35.53,32.72],[35.51,32.82],[35.56,32.88],[35.64,32.85],[35.65,32.74],[35.59,32.70]];
+const VIEWS={all:{w:34.15,e:35.95,s:29.40,n:33.40},local:{w:35.18,e:35.62,s:31.74,n:32.10}};let B=VIEWS.local;
+const TOWNS=[["כוכב השחר",31.955,35.345],["יריחו",31.857,35.444],["ירושלים",31.78,35.215],["רימונים",31.933,35.318],["מעלה מכמש",31.87,35.30]];
+const svg=document.getElementById('mapsvg');
+function proj(lon,lat,W,H){B=VIEWS[view];const k=Math.cos(31.5*Math.PI/180);const sx=(B.e-B.w)*k,sy=B.n-B.s;const sc=Math.min(W/sx,H/sy);const ox=(W-sx*sc)/2,oy=(H-sy*sc)/2;return[ox+(lon-B.w)*k*sc,oy+(B.n-lat)*sc]}
+function drawMap(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const P=a=>a.map(([x,y])=>proj(x,y,W,H).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const pins=visible().filter(p=>view==='all'||p.local).map(p=>{const[x,y]=proj(p.lon,p.lat,W,H);return `<g class="pin" data-id="${esc(p.id)}" tabindex="0" role="link" aria-label="${esc(p.name)}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><circle class="dot" cx="${x}" cy="${y}" r="8" fill="${TYPES[p.type].c}" stroke="var(--paper)" stroke-width="2.5"/></g>`}).join('');
+  const lbl=(t,lon,lat,sz)=>{const[x,y]=proj(lon,lat,W,H);return `<text x="${x}" y="${y}" font-size="${sz}" fill="var(--mute)" text-anchor="middle" font-family="Frank Ruhl Libre,serif">${t}</text>`};
+  svg.innerHTML=`<defs><filter id="wc"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>
+  <polygon points="${P(OUT)}" fill="color-mix(in srgb,var(--olive) 14%,var(--paper))" stroke="var(--olive)" stroke-width="1.6" stroke-linejoin="round" filter="url(#wc)"/>
+  <polygon points="${P(DEAD)}" fill="var(--water)" opacity=".75"/><polygon points="${P(KIN)}" fill="var(--water)" opacity=".75"/>
+  <polyline points="${P([[35.58,32.70],[35.57,32.40],[35.57,32.10],[35.55,31.76]])}" fill="none" stroke="var(--water)" stroke-width="1.6"/>
+  ${view==="all"?(W>260?lbl("הים התיכון",34.45,32.2,13)+lbl("ים המלח",35.80,31.45,12)+lbl("כנרת",35.85,32.9,12)+lbl("אילת",34.70,29.62,12):''):
+    TOWNS.map(([n,la,lo])=>{const[x,y]=proj(lo,la,W,H);return `<circle cx="${x}" cy="${y}" r="2.5" fill="var(--mute)"/><text x="${x}" y="${y-8}" font-size="12" fill="var(--mute)" text-anchor="middle">${n}</text>`}).join('')+lbl("ים המלח",35.52,31.76,12)+lbl("בקעת הירדן",35.52,31.98,12)+lbl("מדבר יהודה",35.38,31.80,12)}
+  ${pins}`;
+}
+const ro=new ResizeObserver(drawMap);ro.observe(svg);
+
+function visible(){const q=query.trim();return PLACES.filter(p=>(filter==="all"||p.type===filter)&&(!q||[p.name,p.region,p.short,p.text].join(' ').includes(q)))}
+function thumb(p){const c=TYPES[p.type].c;const icon=p.type==="water"?'<path d="M60 16 C72 34 82 44 82 56 a22 22 0 0 1 -44 0 C38 44 48 34 60 16Z" fill="#fff"/>':p.type==="fire"?'<path d="M60 14 C74 30 80 40 74 54 C70 62 50 62 46 54 C42 44 52 40 54 30 C58 38 62 38 60 14Z" fill="#fff"/><path d="M36 68 L84 60 M36 60 L84 68" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':p.type==="overlook"?'<path d="M20 62 L45 38 L60 50 L80 30 L100 62Z" fill="#fff" opacity=".85"/><circle cx="78" cy="24" r="7" fill="#fff"/>':p.type==="game"?'<path d="M60 22 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#fff"/>':'<path d="M18 64 C40 40 55 70 78 44 S100 40 104 30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="104" cy="30" r="6" fill="#fff"/>';return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="120" height="80" fill="${c}"/>${icon}</svg>`}
+const chips=p=>p.amen?`<div class="chips">${p.amen.map(a=>`<span>${esc(a)}</span>`).join("")}</div>`:"";
+function renderList(){
+  const v=visible();
+  document.getElementById('cards').innerHTML=v.length?v.map(p=>`<a class="card" href="#${esc(p.id)}" data-id="${esc(p.id)}"><div class="thumb">${thumb(p)}</div><div><div class="meta"><span class="tag" style="background:${TYPES[p.type].c}">${TYPES[p.type].label}</span><span>${esc(p.region)}</span></div><h3>${esc(p.name)}</h3><p>${esc(p.short)}</p>${chips(p)}</div></a>`).join(''):`<div class="empty">לא נמצאו מקומות. נסה חיפוש אחר.</div>`;
+  drawMap();
+}
+document.getElementById('filters').innerHTML=[["all","הכול"],...Object.entries(TYPES).map(([k,t])=>[k,t.label])].map(([k,l])=>`<button data-f="${k}" aria-pressed="${k==="all"}">${l}</button>`).join('');
+document.getElementById('legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.label}</span>`).join('');
+const cnt=k=>PLACES.filter(p=>p.type===k).length;
+document.getElementById('stats').innerHTML=`<div><b>${cnt("trail")}</b><span>מסלולים</span></div><div><b>${cnt("water")}</b><span>מקומות מים</span></div><div><b>${cnt("overlook")}</b><span>תצפיות</span></div><div><b>${cnt("fire")}</b><span>פרגולות</span></div><div><b>${cnt("game")}</b><span>משחקים</span></div>`;
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap()});
+
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value;renderList()});
+svg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)location.hash=g.dataset.id});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&e.key==="Enter")location.hash=g.dataset.id});
+const hl=(id,on)=>{document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(n=>n.classList.toggle('on',on))};
+['mouseover','mouseout'].forEach(ev=>document.addEventListener(ev,e=>{const n=e.target.closest&&e.target.closest('[data-id]');if(n)hl(n.dataset.id,ev==='mouseover')}));
+
+function renderPage(p){
+  const f=Object.entries(p.facts||{}).map(([k,v])=>`<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
+  const see=p.see?`<h2>מה רואים מכאן</h2><ul>${p.see.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'';
+  const soon=p.soon?`<div class="soon"><h3 style="font-size:22px;margin-bottom:6px">המשחק בבנייה</h3>בקרוב אפשר יהיה לשחק כאן ישירות מהטלפון, עם GPS וסריקת QR, בלי הרשמה.</div>`:'';
+  document.getElementById('pagebody').innerHTML=`<button class="back" id="back">→ חזרה למפה</button>
+  <div class="meta"><span class="tag" style="background:${TYPES[p.type].c}">${TYPES[p.type].label}</span><span>${esc(p.region)}</span></div>
+  <h1>${esc(p.name)}</h1><p class="lead">${esc(p.short)}</p>
+  <div class="banner">${thumb(p)}</div>
+  ${chips(p)}<div class="facts">${f}</div>
+  <p>${esc(p.text)}</p>${see}${p.pano?panoHTML():''}${p.type==='overlook'?galHTML():''}${soon}
+  <a class="go" href="https://www.google.com/maps?q=${p.lat},${p.lon}">ניווט למקום ↗</a>`;
+  document.getElementById('back').onclick=()=>{location.hash="list"};
+  if(p.pano)initPano(p);
+}
+
+/* ===== פנורמה: גרירה באצבע או הזזת הטלפון (מצפן) ===== */
+const PX=9;let panoStop=null;
+const panoHTML=()=>`<h2>הפנורמה</h2><div class="pbar"><button id="pcomp">📱 הזז את הטלפון</button><button id="pfull">מסך מלא</button></div>
+<div class="pano" id="pano"><div class="ctr"></div><div class="hd" id="phd"></div><svg id="psvg"></svg></div>
+<p class="pmsg" id="pmsg">גרור את הנוף באצבע, או לחץ "הזז את הטלפון" וכוון את הטלפון לכיוון שאתה מסתכל.</p>`;
+const galHTML=()=>`<h2>מפות ותרשימים</h2><div class="gal"><div><b>פנורמה מצוירת</b>כאן תופיע הפנורמה בצבעי מים, עם אפשרות להגדלה.</div><div><b>מפת תבליט</b>מפה אלכסונית של האזור שרואים מהתצפית.</div><div><b>תרשים קווי רכס</b>מה מסתתר מאחורי כל רכס.</div></div>`;
+function azDist(a,b){const r=Math.PI/180,f1=a[0]*r,f2=b[0]*r,dl=(b[1]-a[1])*r;const y=Math.sin(dl)*Math.cos(f2),x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);const az=(Math.atan2(y,x)/r+360)%360;const d=6371*Math.acos(Math.min(1,Math.sin(f1)*Math.sin(f2)+Math.cos(f1)*Math.cos(f2)*Math.cos(dl)));return[az,d]}
+const dirName=h=>["צפון","צפון-מזרח","מזרח","דרום-מזרח","דרום","דרום-מערב","מערב","צפון-מערב"][Math.round(h/45)%8];
+function initPano(p){
+  if(panoStop)panoStop();
+  const box=document.getElementById('pano'),s=document.getElementById('psvg'),hd=document.getElementById('phd'),msg=document.getElementById('pmsg');
+  const L=360*PX,H=box.clientHeight||300,hy=H*0.58;
+  const far=az=>{const e=az>=35&&az<=150;return hy-(e?28+14*Math.sin(az*.21)+9*Math.sin(az*.7):6+4*Math.sin(az*.5))};
+  const near=az=>{const e=az>=40&&az<=140;return e?hy+40+10*Math.sin(az*.33):hy-18-16*Math.sin(az*.09)-8*Math.sin(az*.41)};
+  const path=(fn,base)=>{let d=`M0 ${H}`;for(let x=0;x<=L*2;x+=12){d+=` L${x} ${fn((x/PX)%360).toFixed(1)}`}return d+` L${L*2} ${H}Z`};
+  const pts=p.pano.map(([n,la,lo])=>{const[az,d]=azDist([p.lat,p.lon],[la,lo]);return{n,az,d}}).sort((a,b)=>a.az-b.az);
+  let tags='';pts.forEach((t,i)=>{for(const k of[0,1]){const x=t.az*PX+k*L,ly=hy-70-(i%3)*30;tags+=`<line x1="${x}" x2="${x}" y1="${ly+6}" y2="${far(t.az)}" stroke="#fff" stroke-width="1.2" opacity=".8"/><text x="${x}" y="${ly}" text-anchor="middle" fill="#1d2414" font-family="Assistant,sans-serif" font-weight="700" font-size="15" paint-order="stroke" stroke="#ffffffcc" stroke-width="4">${esc(t.n)}</text><text x="${x}" y="${ly+16}" text-anchor="middle" fill="#2c3520" font-family="Assistant,sans-serif" font-size="12" paint-order="stroke" stroke="#ffffffaa" stroke-width="3">${Math.round(t.d)} ק״מ</text>`}});
+  let ticks='';for(let a=0;a<720;a+=45){const x=a*PX;ticks+=`<text x="${x}" y="${H-12}" text-anchor="middle" fill="#fff" font-family="Assistant,sans-serif" font-weight="700" font-size="13">${dirName(a%360)}</text>`}
+  s.setAttribute('width',L*2);s.setAttribute('viewBox',`0 0 ${L*2} ${H}`);
+  s.innerHTML=`<defs><linearGradient id="ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3d6"/><stop offset="1" stop-color="#f1dcb4"/></linearGradient></defs><rect width="${L*2}" height="${H}" fill="url(#ps)"/>
+  <path d="${path(far)}" fill="#8b93ad" opacity=".85"/><path d="${path(az=>(az>=40&&az<=140)?hy+18:hy+4)}" fill="#c9b48a"/><path d="${path(near)}" fill="#7a6a48"/>${tags}${ticks}`;
+  let head=95;const show=()=>{const W=box.clientWidth;let x=-(head*PX-W/2);if(x>0)x-=L;s.style.transform=`translateX(${x}px)`;hd.textContent=`${dirName(head)} · ${Math.round(head)}°`};
+  show();
+  let drag=null;
+  box.onpointerdown=e=>{drag={x:e.clientX,h:head};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing'};
+  box.onpointermove=e=>{if(!drag)return;head=((drag.h+(drag.x-e.clientX)/PX)%360+360)%360;show()};
+  box.onpointerup=box.onpointercancel=()=>{drag=null;box.style.cursor=''};
+  const onOri=e=>{let h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute||e.type==='deviceorientationabsolute')&&e.alpha!=null?360-e.alpha:null;if(h==null)return;got=true;head=(h+360)%360;show()};
+  let got=false;
+  document.getElementById('pcomp').onclick=async()=>{
+    try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw 0}
+      window.addEventListener('deviceorientationabsolute',onOri);window.addEventListener('deviceorientation',onOri);
+      msg.textContent='כוון את הטלפון אל הנוף. הפנורמה תסתובב איתך.';
+      setTimeout(()=>{if(!got)msg.textContent='המצפן לא זמין כאן. הוא יעבוד באתר עצמו, בטלפון עם מצפן. בינתיים אפשר לגרור באצבע.'},2000);
+    }catch(_){msg.textContent='לא התקבלה הרשאה לחיישני התנועה. אפשר לגרור את הנוף באצבע.'}};
+  document.getElementById('pfull').onclick=()=>{try{box.requestFullscreen?box.requestFullscreen().catch(()=>{}):0}catch(_){}};
+  const ro2=new ResizeObserver(show);ro2.observe(box);
+  panoStop=()=>{window.removeEventListener('deviceorientationabsolute',onOri);window.removeEventListener('deviceorientation',onOri);ro2.disconnect()};
+}
+function route(){
+  const id=location.hash.slice(1);const p=PLACES.find(x=>x.id===id);
+  document.body.classList.toggle('detail',!!p);if(!p&&panoStop){panoStop();panoStop=null}
+  if(p){renderPage(p);window.scrollTo(0,0)}else{drawMap();if(id){const el=document.getElementById(id);if(el)el.scrollIntoView()}}
+}
+window.addEventListener('hashchange',route);
+renderList();route();
+}
+</script>
+</body>
+</html>
