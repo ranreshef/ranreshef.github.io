@@ -26,6 +26,7 @@ a{color:inherit}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h3.sec{font-size:20px;margin:22px 0 6px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
 .vid{margin:14px auto;border-radius:14px;overflow:hidden;background:#000}.vid iframe{width:100%;border:0;display:block}.vid.ig{max-width:420px}.vid.ig iframe{height:640px;background:#fff}.vid.yt iframe{aspect-ratio:16/9;height:auto}
 </style>
@@ -356,7 +357,7 @@ function renderPage(p){
   <h1>${esc(p.name)}</h1><p class="lead">${esc(p.short)}</p>
   <div class="banner">${thumb(p)}</div>
   ${chips(p)}<div class="facts">${f}</div>
-  ${(p.text||'').split(/\n+/).filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${photosHTML(p)}${videoHTML(p.video)}${credit}${see}${p.pano?panoHTML():''}${p.type==='overlook'?galHTML():''}${soon}
+  ${(p.text||'').split(/\n+/).map(t=>t.trim()).filter(Boolean).map(t=>/^##\s*/.test(t)?`<h3 class="sec">${esc(t.replace(/^##\s*/,''))}</h3>`:`<p>${esc(t)}</p>`).join('')}${photosHTML(p)}${videoHTML(p.video)}${credit}${see}${p.pano?panoHTML():''}${p.type==='overlook'?galHTML():''}${soon}
   <a class="go" href="https://www.google.com/maps?q=${p.lat},${p.lon}">ניווט למקום ↗</a>`;
   document.getElementById('back').onclick=()=>{location.hash="list"};
   if(p.pano)initPano(p);
