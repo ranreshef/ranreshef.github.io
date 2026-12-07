@@ -15,7 +15,7 @@
    LAYOUT: פס כותרת עם נוף, ואז מפה + רשימת מקומות, דף לכל מקום */
 :root{color-scheme:light dark;
 --bg:light-dark(#F3EDE0,#1B1D16);--paper:light-dark(#FBF7EE,#24271D);--ink:light-dark(#2A2619,#EEE7D6);--mute:light-dark(#6B6450,#B3AB95);
---olive:light-dark(#3F4A2A,#A9B884);--water:light-dark(#3D7EA6,#7FB3CB);--ochre:light-dark(#C98A10,#E8B23E);--clay:light-dark(#B5552F,#E08A62);--berry:light-dark(#A33A5C,#E07C9C);--line:light-dark(#DCD2BC,#3A3D30)}
+--olive:light-dark(#3F4A2A,#A9B884);--water:light-dark(#3D7EA6,#7FB3CB);--ochre:light-dark(#C98A10,#E8B23E);--clay:light-dark(#B5552F,#E08A62);--berry:light-dark(#A33A5C,#E07C9C);--coffee:light-dark(#7A4A2A,#C99A72);--line:light-dark(#DCD2BC,#3A3D30)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
@@ -217,7 +217,7 @@ let PLACES=[
   short:"מעיין שפועם: המים יוצאים בגלים, ונוצרות בריכות ומפל קטן.",
   text:"מעיין מיוחד שהמים בו נובעים לסירוגין. אחרי חורף גשום יש בריכה למרגלות המפל. בודקים לפני היציאה אם יש מים.",
   facts:{"עונה":"חורף ואביב","הגעה":"הליכה קצרה מהחניה","טבילה":"בבריכה, לפי כמות המים"},amen:["רחצה","צל","חניה"]},
- {id:"fire-spot",type:"fire",name:"פרגולה ליד כוכב השחר",region:"מזרח בנימין",local:true,lat:31.962,lon:35.352,
+ {id:"fire-spot",hidden:true,type:"fire",name:"פרגולה ליד כוכב השחר",region:"מזרח בנימין",local:true,lat:31.962,lon:35.352,
   short:"מקום לעצור עם המשפחה: פרגולה, צל ונוף אל המדבר.",
   text:"פינה שקטה לארוחה בחוץ. יש מקום להדליק מדורה או מנגל, ובערב רואים את אורות הבקעה.",
   facts:{"מתאים ל":"משפחות וקבוצות קטנות","זמן מומלץ":"אחר הצהריים"},amen:["פרגולה","מותר מנגל","מדורה","חניה צמודה"]},
@@ -228,11 +228,28 @@ let PLACES=[
  {id:"tel-hazor",type:"trail",name:"תל חצור",region:"גליל עליון",lat:33.017,lon:35.568,
   short:"העיר הגדולה של כנען, מפעל המים והשער מימי שלמה.",
   text:"אחד התלים החשובים בארץ. יורדים אל מפעל המים העתיק, עומדים בשער העיר מימי שלמה ומבינים למה חצור הייתה \"ראש כל הממלכות האלה\".",
-  facts:{"משך":"שעתיים","קושי":"קל","כניסה":"בתשלום (רשות הטבע והגנים)"}}
+  facts:{"משך":"שעתיים","קושי":"קל","כניסה":"בתשלום (רשות הטבע והגנים)"}},
+ {"id": "cafe-terasa", "type": "coffee", "name": "הטרסה (עין תות)", "region": "בנימין", "local": false, "lat": 31.918, "lon": 35.228, "short": "עגלת קפה ליד מעיין עין תות, בין בית אל לפסגות.", "text": "עגלת קפה שנפתחה לא מזמן ליד מעיין עין תות ששופץ. אפשר לשלב עם מעיין אור יקר ומצפה שא עיניך בבית אל.", "facts": {"פתוח": "שישי 9:00–14:00", "טלפון": "052-8797528", "וייז": "עין תות"}},
+ {"id": "cafe-ilon", "type": "coffee", "name": "קפה אילון (פסגות)", "region": "בנימין", "local": false, "lat": 31.896, "lon": 35.224, "short": "עגלת קפה בפסגות, לזכרו של הלוחם אילון וייס הי\"ד.", "text": "עגלת קפה ביישוב פסגות. בסמוך: הכפר הארכיאולוגי של פסגות ומעיין העי (לא תמיד מלא).", "facts": {"פתוח": "חמישי–שישי 9:00–14:00", "וייז": "קפה אילון, פסגות"}},
+ {"id": "cafe-samia", "type": "coffee", "name": "קפה סמיה (עין סמיה)", "region": "בנימין", "local": true, "lat": 31.986, "lon": 35.352, "short": "עגלת קפה ליד מעיין עין סמיה, לא רחוק מכוכב השחר.", "text": "עגלת קפה למרגלות גוש שילה, ליד עין סמיה: בריכה גדולה ועמוקה ובריכת שכשוך.", "facts": {"פתוח": "שני–חמישי 9:00–15:00, שישי 9:00–14:00", "וייז": "עין סמיה"}},
+ {"id": "cafe-hamifgash", "type": "coffee", "name": "המפגש (כוכב השחר)", "region": "בנימין", "local": true, "lat": 31.957, "lon": 35.343, "short": "פלאפל, קפה ומאפים במרפסת מול הנוף, במתחם אהבת חיים בכוכב השחר.", "text": "מרפסת רחבה בקצה המתחם החינוכי אהבת חיים, מול המטעים והר הקובה. בסביבה: הר הקובה, תצפיות לבקעה, בריכות מתניה ועין סמיה.", "facts": {"טלפון": "050-3906999"}},
+ {"id": "cafe-achiya", "type": "coffee", "name": "פטיסרי אחיה - הדס בייקרי", "region": "בנימין", "local": true, "lat": 32.032, "lon": 35.318, "short": "מאפייה בכניסה ליישוב אחיה, מול הנוף.", "text": "מאפים ואוכל בעבודת יד. צמוד למצפה יוסף, ובסביבה מצפה מול גלעד, מצפה קידה ועין סמיה.", "facts": {"פתוח": "שישי 9:00–13:30", "טלפון": "050-6515517", "וייז": "אחיה, פנייה ראשונה ימינה"}},
+ {"id": "cafe-hachalutzim", "type": "coffee", "name": "יקב החלוצים (אש קודש)", "region": "בנימין", "local": true, "lat": 32.024, "lon": 35.338, "short": "בראנץ' ובר יין בקצה אש קודש, מול הכרמים.", "text": "יקב בוטיק בגוש שילה. בסביבה: כרמים, שבילי אופניים, מצפה קידה, מצפה מול גלעד ועין סמיה.", "facts": {"בראנץ'": "שישי 10:00–14:00", "בר יין": "חמישי ומוצ\"ש 21:00–03:00", "טלפון": "055-7755926"}},
+ {"id": "cafe-sde-efraim", "type": "coffee", "name": "עגלה בשדה (שדה אפרים)", "region": "בנימין", "local": false, "lat": 31.966, "lon": 35.12, "short": "עגלת קפה ליד חוות שדה אפרים, סמוך לגוש טלמונים.", "text": "בסביבה: עיינות ענר, מעיין דולב, מעיין טלמון, מעיין חרשה ותצפית גג הארץ.", "facts": {"פתוח": "שישי 9:00–14:00", "טלפון": "053-7247590", "וייז": "עגלה בשדה"}},
+ {"id": "cafe-naalan", "type": "coffee", "name": "שישי בטבע (חורבת נעלן)", "region": "בנימין", "local": false, "lat": 31.952, "lon": 35.085, "short": "קפה, מאפים ופרחים בחורבת נעלן ליד כרם רעים.", "text": "לא בכל שישי, כדאי לוודא בטלפון לפני. בסביבה: שרידי החורבה, מעיין נחליאל ומעיין טלמון.", "facts": {"פתוח": "שישי 9:00–12:30 (לא כל שבוע)", "טלפון": "054-5300170", "וייז": "חורבת נעלן"}},
+ {"id": "cafe-almaya", "type": "coffee", "name": "עלמיא (בני אדם)", "region": "בנימין", "local": true, "lat": 31.836, "lon": 35.29, "short": "פסטות, פיצות בטאבון וקינוחים מול הנוף המדברי בבני אדם.", "text": "מהעגלה יורד מסלול הליכה של כ-20 דקות לנחל פרת. ביישוב יש מצפה לזכרו של יונתן יצחק אלדר הי\"ד.", "facts": {"פתוח": "שני–חמישי 10:00–20:00, שישי 10:00–16:00", "טלפון": "058-5255592"}},
+ {"id": "cafe-sinbala", "type": "coffee", "name": "סינבלה (בני אדם)", "region": "בנימין", "local": true, "lat": 31.838, "lon": 35.293, "short": "עגלת קפה (וקובנה) בבני אדם, ממש ליד ירושלים.", "text": "תצפיות לכל עבר מדבר יהודה.", "facts": {"פתוח": "חמישי 19:00–23:00, שישי 9:00–13:00", "טלפון": "054-7358338"}},
+ {"id": "cafe-etzkafe", "type": "coffee", "name": "עצקפה (מצפה דני)", "region": "בנימין", "local": true, "lat": 31.888, "lon": 35.302, "short": "עגלת קפה מול נוף מזרח בנימין, במצפה דני ליד מעלה מכמש.", "text": "ממש מעל העגלה נמצאת תצפית מצפה דני לירושלים ולים המלח. בחמישי בערב יש במה פתוחה.", "facts": {"פתוח": "א–ה 9:00–15:00, חמישי בערב 20:00–23:30, שישי 9:00–13:30", "וייז": "עצקפה - עגלת קפה"}},
+ {"id": "cafe-bahar", "type": "coffee", "name": "קפה בהר (חוות האורנים)", "region": "בנימין", "local": false, "lat": 31.962, "lon": 35.268, "short": "עגלת קפה בין עצי האורן, ליד עפרה ועמונה.", "text": "בסביבה: בורות מים ופינות תצפית סביב עפרה, ביניהן מצפה אנדו.", "facts": {"פתוח": "שישי 9:00–14:00", "וייז": "מנחת מסוקים עמונה ואז לפי השילוט"}},
+ {"id": "cafe-al-hakatze", "type": "coffee", "name": "על הקצה (מצפה יריחו)", "region": "בנימין", "local": true, "lat": 31.818, "lon": 35.398, "short": "עגלת קפה בקצה מצפה יריחו, מול מדבר יהודה, הבקעה וים המלח.", "text": "יש פסנתר ונדנדות מול הנוף. בסמוך: מוזיאון השומרוני הטוב.", "facts": {"וייז": "מרפסת ים המלח (מצפה יריחו)"}},
+ {"id": "cafe-gita", "type": "coffee", "name": "גיטה (אלון)", "region": "בנימין", "local": true, "lat": 31.833, "lon": 35.336, "short": "עגלת קפה ביישוב אלון, בדרך בין ירושלים לים המלח.", "text": "בסביבה: תצפיות, עין פרת ועין מבוע.", "facts": {"טלפון": "054-5898774", "וייז": "מצפה אורית"}},
+ {"id": "cafe-waffle", "type": "coffee", "name": "וופל בס (כפר אדומים)", "region": "בנימין", "local": true, "lat": 31.821, "lon": 35.332, "short": "קפה ווופל בלגי בכפר אדומים.", "text": "בסביבה: תצפיות למדבר יהודה, עין פרת ועין מבוע.", "facts": {"פתוח": "א 7:30–9:30 ו-14:30–21:30, ב–ה 7:30–21:30, שישי 7:30–14:00", "טלפון": "055-6624767"}},
+ {"id": "cafe-boker-zach", "type": "coffee", "name": "בוקר זך (נופי פרת)", "region": "בנימין", "local": true, "lat": 31.82, "lon": 35.316, "short": "עגלת בוקר ליד נופי פרת.", "text": "בסביבה: תצפיות למדבר יהודה, עין פרת ועין מבוע.", "facts": {"פתוח": "א–ו 7:00–11:00", "וייז": "בוקר זך"}},
+ {"id": "cafe-yuda", "type": "coffee", "name": "קפה יודה (בית חורון)", "region": "בנימין", "local": false, "lat": 31.86, "lon": 35.13, "short": "עגלת קפה בבית חורון, לזכרו של סרן יהודה רובינוביץ ז\"ל.", "text": "בסביבה: מעיין דביר ומעיין אוריאל בגבעת זאב.", "facts": {"פתוח": "א–ו 7:00–15:00", "וייז": "בוסתן השמונה, בית חורון"}}
 ];
 /* ================================================================ */
-const PANO={};PLACES.forEach(p=>{if(p.pano)PANO[p.id]=p.pano});
-const TYPES={trail:{label:"מסלול",c:"var(--olive)"},water:{label:"מים",c:"var(--water)"},overlook:{label:"תצפית",c:"var(--clay)"},fire:{label:"פרגולות",c:"var(--ochre)"},game:{label:"משחק",c:"var(--berry)"}};
+PLACES=PLACES.filter(p=>!p.hidden);const PANO={};PLACES.forEach(p=>{if(p.pano)PANO[p.id]=p.pano});
+const TYPES={trail:{label:"מסלול",c:"var(--olive)"},water:{label:"מים",c:"var(--water)"},overlook:{label:"תצפית",c:"var(--clay)"},fire:{label:"פרגולות",c:"var(--ochre)"},coffee:{label:"עגלות קפה",c:"var(--coffee)"},game:{label:"משחק",c:"var(--berry)"}};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 let filter="all",query="",view="local";
 
@@ -261,7 +278,7 @@ function drawMap(){
 const ro=new ResizeObserver(drawMap);ro.observe(svg);
 
 function visible(){const q=query.trim();return PLACES.filter(p=>(filter==="all"||p.type===filter)&&(!q||[p.name,p.region,p.short,p.text].join(' ').includes(q)))}
-function thumb(p){const c=TYPES[p.type].c;const icon=p.type==="water"?'<path d="M60 16 C72 34 82 44 82 56 a22 22 0 0 1 -44 0 C38 44 48 34 60 16Z" fill="#fff"/>':p.type==="fire"?'<path d="M60 14 C74 30 80 40 74 54 C70 62 50 62 46 54 C42 44 52 40 54 30 C58 38 62 38 60 14Z" fill="#fff"/><path d="M36 68 L84 60 M36 60 L84 68" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':p.type==="overlook"?'<path d="M20 62 L45 38 L60 50 L80 30 L100 62Z" fill="#fff" opacity=".85"/><circle cx="78" cy="24" r="7" fill="#fff"/>':p.type==="game"?'<path d="M60 22 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#fff"/>':'<path d="M18 64 C40 40 55 70 78 44 S100 40 104 30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="104" cy="30" r="6" fill="#fff"/>';return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="120" height="80" fill="${c}"/>${icon}</svg>`}
+function thumb(p){const c=TYPES[p.type].c;const icon=p.type==="coffee"?'<path d="M38 34h40v18a16 16 0 0 1-16 16h-8a16 16 0 0 1-16-16z" fill="#fff"/><path d="M78 38h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 14c-4 6 4 8 0 14M62 14c-4 6 4 8 0 14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':p.type==="water"?'<path d="M60 16 C72 34 82 44 82 56 a22 22 0 0 1 -44 0 C38 44 48 34 60 16Z" fill="#fff"/>':p.type==="fire"?'<path d="M60 14 C74 30 80 40 74 54 C70 62 50 62 46 54 C42 44 52 40 54 30 C58 38 62 38 60 14Z" fill="#fff"/><path d="M36 68 L84 60 M36 60 L84 68" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':p.type==="overlook"?'<path d="M20 62 L45 38 L60 50 L80 30 L100 62Z" fill="#fff" opacity=".85"/><circle cx="78" cy="24" r="7" fill="#fff"/>':p.type==="game"?'<path d="M60 22 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#fff"/>':'<path d="M18 64 C40 40 55 70 78 44 S100 40 104 30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="104" cy="30" r="6" fill="#fff"/>';return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="120" height="80" fill="${c}"/>${icon}</svg>`}
 const chips=p=>p.amen?`<div class="chips">${p.amen.map(a=>`<span>${esc(a)}</span>`).join("")}</div>`:"";
 function renderList(){
   const v=visible();
@@ -271,7 +288,7 @@ function renderList(){
 document.getElementById('filters').innerHTML=[["all","הכול"],...Object.entries(TYPES).map(([k,t])=>[k,t.label])].map(([k,l])=>`<button data-f="${k}" aria-pressed="${k==="all"}">${l}</button>`).join('');
 document.getElementById('legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.label}</span>`).join('');
 const cnt=k=>PLACES.filter(p=>p.type===k).length;
-const renderStats=()=>{document.getElementById('stats').innerHTML=`<div><b>${cnt("trail")}</b><span>מסלולים</span></div><div><b>${cnt("water")}</b><span>מקומות מים</span></div><div><b>${cnt("overlook")}</b><span>תצפיות</span></div><div><b>${cnt("fire")}</b><span>פרגולות</span></div><div><b>${cnt("game")}</b><span>משחקים</span></div>`};renderStats();
+const renderStats=()=>{document.getElementById('stats').innerHTML=`<div><b>${cnt("trail")}</b><span>מסלולים</span></div><div><b>${cnt("water")}</b><span>מקומות מים</span></div><div><b>${cnt("overlook")}</b><span>תצפיות</span></div><div><b>${cnt("fire")}</b><span>פרגולות</span></div><div><b>${cnt("coffee")}</b><span>עגלות קפה</span></div><div><b>${cnt("game")}</b><span>משחקים</span></div>`};renderStats();
 document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap();fitView()});
 
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
@@ -284,13 +301,14 @@ const hl=(id,on)=>{document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).fo
 function renderPage(p){
   const f=Object.entries(p.facts||{}).map(([k,v])=>`<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
   const see=p.see?`<h2>מה רואים מכאן</h2><ul>${p.see.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'';
+  const credit=p.type==='coffee'?`<p class="sample">המידע מתוך <a href="https://katzr.net/808e2f">רשימת עגלות הקפה של אביתר ליכטמן (בשבילי הארץ)</a>. שעות הפתיחה משתנות, כדאי לבדוק לפני שיוצאים. המיקום במפה משוער.</p>`:'';
   const soon=p.soon?`<div class="soon"><h3 style="font-size:22px;margin-bottom:6px">המשחק בבנייה</h3>בקרוב אפשר יהיה לשחק כאן ישירות מהטלפון, עם GPS וסריקת QR, בלי הרשמה.</div>`:'';
   document.getElementById('pagebody').innerHTML=`<button class="back" id="back">→ חזרה למפה</button>
   <div class="meta"><span class="tag" style="background:${TYPES[p.type].c}">${TYPES[p.type].label}</span><span>${esc(p.region)}</span></div>
   <h1>${esc(p.name)}</h1><p class="lead">${esc(p.short)}</p>
   <div class="banner">${thumb(p)}</div>
   ${chips(p)}<div class="facts">${f}</div>
-  <p>${esc(p.text)}</p>${see}${p.pano?panoHTML():''}${p.type==='overlook'?galHTML():''}${soon}
+  <p>${esc(p.text)}</p>${credit}${see}${p.pano?panoHTML():''}${p.type==='overlook'?galHTML():''}${soon}
   <a class="go" href="https://www.google.com/maps?q=${p.lat},${p.lon}">ניווט למקום ↗</a>`;
   document.getElementById('back').onclick=()=>{location.hash="list"};
   if(p.pano)initPano(p);
@@ -359,7 +377,7 @@ function realMap(){
     setTimeout(()=>{if(!ok){fig.classList.remove('real')}},4000);
   }catch(_){LM=null}
 }
-const MC={trail:'#3F4A2A',water:'#3D7EA6',overlook:'#B5552F',fire:'#C98A10',game:'#A33A5C'};
+const MC={coffee:"#7A4A2A",trail:'#3F4A2A',water:'#3D7EA6',overlook:'#B5552F',fire:'#C98A10',game:'#A33A5C'};
 function fitView(){if(!LM)return;const b=VIEWS[view];LM.fitBounds([[b.s,b.w],[b.n,b.e]]);LM.invalidateSize()}
 function drawReal(){
   if(!LM)return;LG.clearLayers();
@@ -370,7 +388,7 @@ function drawReal(){
 window.addEventListener('load',()=>{realMap();drawReal()});
 /* ===== טעינת המקומות מגיליון Google ===== */
 const SHEET='1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo';
-const TMAP={"מסלול":"trail","מים":"water","תצפית":"overlook","פרגולה":"fire","פרגולות":"fire","משחק":"game"};
+const TMAP={"מסלול":"trail","מים":"water","תצפית":"overlook","פרגולה":"fire","פרגולות":"fire","משחק":"game","עגלת קפה":"coffee","עגלות קפה":"coffee","קפה":"coffee"};
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 const list=v=>(v||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
 async function loadSheet(){
