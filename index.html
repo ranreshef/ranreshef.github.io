@@ -295,7 +295,7 @@ let filter="all",query="",view="local";
 const OUT=[[35.105,33.09],[34.96,32.83],[34.94,32.69],[34.85,32.33],[34.76,32.08],[34.64,31.80],[34.55,31.67],[34.22,31.32],[34.27,31.22],[34.55,30.60],[34.90,29.49],[34.98,29.55],[35.15,30.05],[35.33,30.62],[35.40,31.05],[35.42,31.30],[35.47,31.55],[35.55,31.76],[35.57,32.10],[35.57,32.40],[35.58,32.70],[35.65,32.70],[35.85,32.75],[35.82,33.30],[35.62,33.25],[35.57,33.28],[35.40,33.07],[35.105,33.09]];
 const DEAD=[[35.40,31.05],[35.36,31.25],[35.39,31.45],[35.45,31.70],[35.55,31.76],[35.57,31.50],[35.52,31.20],[35.45,31.05]];
 const KIN=[[35.53,32.72],[35.51,32.82],[35.56,32.88],[35.64,32.85],[35.65,32.74],[35.59,32.70]];
-const VIEWS={all:{w:34.15,e:35.95,s:29.40,n:33.40},local:{w:35.18,e:35.62,s:31.74,n:32.10}};let B=VIEWS.local;
+const VIEWS={all:{w:34.15,e:35.95,s:29.40,n:33.40},local:{w:35.27,e:35.60,s:31.77,n:32.52}};let B=VIEWS.local;
 const TOWNS=[["כוכב השחר",31.955,35.345],["יריחו",31.857,35.444],["ירושלים",31.78,35.215],["רימונים",31.933,35.318],["מעלה מכמש",31.87,35.30]];
 const svg=document.getElementById('mapsvg');
 function proj(lon,lat,W,H){B=VIEWS[view];const k=Math.cos(31.5*Math.PI/180);const sx=(B.e-B.w)*k,sy=B.n-B.s;const sc=Math.min(W/sx,H/sy);const ox=(W-sx*sc)/2,oy=(H-sy*sc)/2;return[ox+(lon-B.w)*k*sc,oy+(B.n-lat)*sc]}
@@ -315,7 +315,7 @@ function drawMap(){
 }
 const ro=new ResizeObserver(drawMap);ro.observe(svg);
 
-function visible(){const q=query.trim();return PLACES.filter(p=>(filter==="all"||p.type===filter)&&(!q||[p.name,p.region,p.short,p.text].join(' ').includes(q)))}
+function visible(){const q=query.trim();return PLACES.filter(p=>(view==="all"||p.local)&&(filter==="all"||p.type===filter)&&(!q||[p.name,p.region,p.short,p.text].join(' ').includes(q)))}
 function thumb(p){if(p.photos&&p.photos.length)return `<img src="${esc(p.photos[0])}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`;const c=TYPES[p.type].c;const icon=p.type==="coffee"?'<path d="M38 34h40v18a16 16 0 0 1-16 16h-8a16 16 0 0 1-16-16z" fill="#fff"/><path d="M78 38h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 14c-4 6 4 8 0 14M62 14c-4 6 4 8 0 14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':p.type==="water"?'<path d="M60 16 C72 34 82 44 82 56 a22 22 0 0 1 -44 0 C38 44 48 34 60 16Z" fill="#fff"/>':p.type==="fire"?'<path d="M60 14 C74 30 80 40 74 54 C70 62 50 62 46 54 C42 44 52 40 54 30 C58 38 62 38 60 14Z" fill="#fff"/><path d="M36 68 L84 60 M36 60 L84 68" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':p.type==="overlook"?'<path d="M20 62 L45 38 L60 50 L80 30 L100 62Z" fill="#fff" opacity=".85"/><circle cx="78" cy="24" r="7" fill="#fff"/>':p.type==="game"?'<path d="M60 22 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#fff"/>':'<path d="M18 64 C40 40 55 70 78 44 S100 40 104 30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="104" cy="30" r="6" fill="#fff"/>';return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="120" height="80" fill="${c}"/>${icon}</svg>`}
 const chips=p=>p.amen?`<div class="chips">${p.amen.map(a=>`<span>${esc(a)}</span>`).join("")}</div>`:"";
 function renderList(){
@@ -327,7 +327,7 @@ document.getElementById('filters').innerHTML=[["all","הכול"],...Object.entri
 document.getElementById('legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.label}</span>`).join('');
 const cnt=k=>PLACES.filter(p=>p.type===k).length;
 const renderStats=()=>{document.getElementById('stats').innerHTML=`<div><b>${cnt("trail")}</b><span>מסלולים</span></div><div><b>${cnt("water")}</b><span>מקומות מים</span></div><div><b>${cnt("overlook")}</b><span>תצפיות</span></div><div><b>${cnt("fire")}</b><span>פרגולות</span></div><div><b>${cnt("coffee")}</b><span>עגלות קפה</span></div><div><b>${cnt("game")}</b><span>משחקים</span></div>`};renderStats();
-document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap();fitView()});
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap();drawReal();renderList();fitView()});
 
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
 document.getElementById('q').addEventListener('input',e=>{query=e.target.value;renderList()});
