@@ -40,7 +40,7 @@ button{font:inherit;cursor:pointer}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 4l3 9-3 9-3-9z" fill="var(--ochre)"/></svg><span>על הדרך<small>רן רשף · מורה דרך</small></span></a>
-  <nav><a href="#map">מפה</a><a href="#list">מקומות</a><a href="#about">עליי</a></nav>
+  <nav><a href="#map">מפה</a><a href="#list">מקומות</a><a href="#water">מצב מים</a><a href="#about">עליי</a></nav>
 </div></header>
 
 <style>
@@ -148,6 +148,29 @@ body.detail .page{display:block}body.detail #map,body.detail .hero{display:none}
 .soon{background:color-mix(in srgb,var(--ochre) 18%,var(--paper));border:1.5px solid var(--ochre);border-radius:14px;padding:18px 20px}
 </style>
 <main class="page band" id="page"><div class="wrap" id="pagebody"></div></main>
+
+<style>
+.water .wrap{max-width:1240px;margin:0 auto}
+.water h2{font-size:32px;margin-bottom:6px}
+.water .sub{color:var(--mute);margin:0 0 16px;max-width:60em}
+.wtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.wtabs button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
+.wtabs button[aria-pressed=true]{background:var(--water);color:#fff;border-color:var(--water)}
+.wt{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.wt th,.wt td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+.wt th{font-size:13px;color:var(--mute);font-weight:700}
+.wt td.d{white-space:nowrap}
+.wlinks{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-weight:700}
+.wlinks a{color:var(--water)}
+@media(max-width:600px){.wt thead{display:none}.wt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.wt td{border:0;padding:3px 12px;padding-inline-start:7.5em}.wt td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.wt td:empty{display:none}}
+</style>
+<section class="band water" id="water"><div class="wrap">
+  <h2>מצב המים בנחלים</h2>
+  <p class="sub">דיווחים אחרונים על שיטפונות וגבים, מתוך רשימת הגבים הקהילתית שמטיילים מעדכנים. המידע מגיע מדיווחים של אנשים ולא נבדק. לפני יציאה, תבדקו בעצמכם.</p>
+  <div class="wtabs" id="wtabs"></div>
+  <div id="wbox"><p class="sub">טוען דיווחים…</p></div>
+  <div class="wlinks"><a href="https://docs.google.com/spreadsheets/d/1BbT762qaYilLnwGD7sJDo8sfs_Y5ExjvixS_Tl3rSas/edit">לרשימת הגבים המלאה ↗</a><a href="https://israelhiking.osm.org.il">מפת הגבים ב-Israel Hiking ↗</a></div>
+</div></section>
 
 <style>
 .about{background:var(--paper);border-top:1px solid var(--line)}
@@ -358,6 +381,26 @@ async function loadSheet(){
   }catch(_){}
 }
 loadSheet();
+/* ===== מצב מים: רשימת הגבים הקהילתית ===== */
+(async()=>{
+  const box=document.getElementById('wbox'),tabs=document.getElementById('wtabs');
+  try{
+    const r=await fetch('https://docs.google.com/spreadsheets/d/1BbT762qaYilLnwGD7sJDo8sfs_Y5ExjvixS_Tl3rSas/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('ראשי')+'&t='+Date.now());
+    const all=parseCSV(await r.text());const h0=((all[0]||[])[0]||'').replace(/^נחל\s*/,'').trim();const rows=all.slice(1);
+    const pd=s=>{const m=(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(!m)return 0;const y=+m[3]<100?2000+ +m[3]:+m[3];return new Date(y,m[2]-1,m[1]).getTime()};
+    let reg=h0||'',lastNahal='';const data=[];const R2=/מדבר|הר הנגב|רכס|הרי /;
+    for(const c of rows){const [n,fd,,gev,st,gd,,,note]=c.map(x=>(x||'').trim());const only=c.slice(1).every(x=>!(x||'').trim());
+      if(only&&R2.test(n)){reg=n;continue}
+      if(n)lastNahal=n;const t=Math.max(pd(fd),pd(gd));if(!t)continue;
+      data.push({reg,nahal:n||lastNahal,fd,gev,st,gd,note,t});}
+    if(!data.length){box.innerHTML='<p class="sub">אין כרגע דיווחים.</p>';return}
+    const regs=[...new Set(data.map(d=>d.reg).filter(Boolean))];let cur=regs.find(r=>/צפון מדבר יהודה/.test(r))||regs[0];
+    const draw=()=>{tabs.innerHTML=regs.map(r=>`<button aria-pressed="${r===cur}">${esc(r)}</button>`).join('');
+      const list=data.filter(d=>d.reg===cur).sort((a,b)=>b.t-a.t);
+      box.innerHTML=`<table class="wt"><thead><tr><th>נחל</th><th>שטף לאחרונה</th><th>גב</th><th>מצב הגב</th><th>עודכן</th><th>הערות</th></tr></thead><tbody>${list.map(d=>`<tr><td data-l="נחל"><b>${esc(d.nahal)}</b></td><td class="d" data-l="שטף לאחרונה">${esc(d.fd)}</td><td data-l="גב">${esc(d.gev)}</td><td data-l="מצב הגב">${esc(d.st)}</td><td class="d" data-l="עודכן">${esc(d.gd)}</td><td data-l="הערות">${esc(d.note)}</td></tr>`).join('')}</tbody></table>`};
+    tabs.onclick=e=>{const b=e.target.closest('button');if(b){cur=b.textContent;draw()}};draw();
+  }catch(_){box.innerHTML='<p class="sub">לא הצלחתי לטעון את הדיווחים כרגע. אפשר לפתוח את הרשימה המלאה בקישור למטה.</p>'}
+})();
 renderList();route();
 }
 </script>
