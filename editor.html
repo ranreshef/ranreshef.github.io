@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עריכת מיקום · על הדרך</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#F3EDE0;--ink:#2A2619;--mute:#6B6450;--olive:#3F4A2A;--line:#DCD2BC;--paper:#FBF7EE}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Assistant,Arial,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font:900 22px "Frank Ruhl Libre",serif;margin:0}
+header a{color:var(--mute);margin-inline-start:auto;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:0 12px}
+input{min-width:0;flex:1 1 180px;direction:ltr;text-align:left}
+button{cursor:pointer;font-weight:700}
+.go{background:var(--olive);color:#fff;border-color:var(--olive)}
+#map{flex:1;min-height:300px}
+.out{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:var(--olive);color:#fff}
+.out code{font:700 20px/1 ui-monospace,Menlo,monospace;direction:ltr;background:rgba(255,255,255,.12);padding:10px 14px;border-radius:10px}
+.out button{background:#F2C35A;border-color:#F2C35A;color:#2A2619}
+.msg{font-weight:600}
+.help{font-size:14px;color:var(--mute);padding:6px 16px;margin:0}
+</style>
+</head>
+<body>
+<header><h1>עריכת מיקום</h1><span style="color:var(--mute)">גוררים את הסיכה, מעתיקים, ומדביקים בגיליון בעמודה "מיקום"</span><a href="./">← חזרה לאתר</a></header>
+<div class="bar">
+  <select id="pick" aria-label="קפיצה למקום קיים"><option value="">קפיצה למקום קיים…</option></select>
+  <input id="coord" placeholder="הדבקת מיקום, למשל 31.95, 35.34" aria-label="מיקום">
+  <button id="goto">עבור</button>
+  <button id="me">📍 המיקום שלי</button>
+</div>
+<div id="map"></div>
+<div class="out"><span>המיקום:</span><code id="val">—</code><button id="copy">העתק מיקום</button><span class="msg" id="msg"></span></div>
+<p class="help">טיפ: אפשר גם ללחוץ על המפה במקום לגרור. בעמודה "מיקום" בגיליון מדביקים בדיוק את מה שהועתק.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const SHEET='1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo';
+const map=L.map('map').setView([31.955,35.345],14);
+const hike=L.tileLayer('https://israelhiking.osm.org.il/Hebrew/Tiles/{z}/{x}/{y}.png',{maxZoom:18,maxNativeZoom:16,attribution:'© Israel Hiking Map, OpenStreetMap'}).addTo(map);
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
+L.control.layers({"מפת טיולים":hike,"לוויין":sat},null,{position:'topleft'}).addTo(map);
+const mk=L.marker([31.955,35.345],{draggable:true,autoPan:true}).addTo(map);
+mk.setIcon(L.divIcon({className:'',html:'<div style="width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#B5552F;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>',iconSize:[26,26],iconAnchor:[13,26]}));
+const val=document.getElementById('val'),msg=document.getElementById('msg');
+const fmt=ll=>ll.lat.toFixed(5)+', '+ll.lng.toFixed(5);
+const show=()=>{val.textContent=fmt(mk.getLatLng());msg.textContent=''};
+mk.on('drag dragend',show);map.on('click',e=>{mk.setLatLng(e.latlng);show()});show();
+const jump=(la,lo,z)=>{mk.setLatLng([la,lo]);map.setView([la,lo],z||16);show()};
+document.getElementById('goto').onclick=()=>{const m=document.getElementById('coord').value.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);if(m)jump(+m[1],+m[2]);else msg.textContent='לא זיהיתי מיקום'};
+document.getElementById('coord').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('goto').click()});
+document.getElementById('me').onclick=()=>{if(!navigator.geolocation){msg.textContent='אין גישה למיקום';return}navigator.geolocation.getCurrentPosition(p=>jump(p.coords.latitude,p.coords.longitude,17),()=>{msg.textContent='לא התקבל מיקום'},{enableHighAccuracy:true})};
+document.getElementById('copy').onclick=async()=>{const t=val.textContent;try{await navigator.clipboard.writeText(t);msg.textContent='הועתק ✓'}catch(_){const r=document.createRange();r.selectNodeContents(val);const s=getSelection();s.removeAllRanges();s.addRange(r);msg.textContent='סמנתי. לחץ ⌘C להעתקה'}};
+const pick=document.getElementById('pick');
+pick.onchange=()=>{const [la,lo]=pick.value.split(',');if(la)jump(+la,+lo)};
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
+fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('מקומות')}&t=${Date.now()}`).then(r=>r.ok?r.text():'').then(t=>{
+  parseCSV(t).slice(1).forEach(c=>{const m=(c[6]||'').replace(/'/g,'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);if(!m||!c[2])return;
+    const o=document.createElement('option');o.value=m[1]+','+m[2];o.textContent=c[2]+(c[1]==='לא'?' (מוסתר)':'');pick.appendChild(o);
+    L.circleMarker([+m[1],+m[2]],{radius:6,color:'#fff',weight:2,fillColor:'#3F4A2A',fillOpacity:1}).addTo(map).bindTooltip(c[2]);});
+}).catch(()=>{});
+}
+</script>
+</body>
+</html>
