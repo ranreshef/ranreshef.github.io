@@ -26,6 +26,7 @@ a{color:inherit}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
 .vid{margin:14px auto;border-radius:14px;overflow:hidden;background:#000}.vid iframe{width:100%;border:0;display:block}.vid.ig{max-width:420px}.vid.ig iframe{height:640px;background:#fff}.vid.yt iframe{aspect-ratio:16/9;height:auto}
 </style>
 </head>
@@ -314,7 +315,7 @@ function drawMap(){
 const ro=new ResizeObserver(drawMap);ro.observe(svg);
 
 function visible(){const q=query.trim();return PLACES.filter(p=>(filter==="all"||p.type===filter)&&(!q||[p.name,p.region,p.short,p.text].join(' ').includes(q)))}
-function thumb(p){const c=TYPES[p.type].c;const icon=p.type==="coffee"?'<path d="M38 34h40v18a16 16 0 0 1-16 16h-8a16 16 0 0 1-16-16z" fill="#fff"/><path d="M78 38h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 14c-4 6 4 8 0 14M62 14c-4 6 4 8 0 14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':p.type==="water"?'<path d="M60 16 C72 34 82 44 82 56 a22 22 0 0 1 -44 0 C38 44 48 34 60 16Z" fill="#fff"/>':p.type==="fire"?'<path d="M60 14 C74 30 80 40 74 54 C70 62 50 62 46 54 C42 44 52 40 54 30 C58 38 62 38 60 14Z" fill="#fff"/><path d="M36 68 L84 60 M36 60 L84 68" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':p.type==="overlook"?'<path d="M20 62 L45 38 L60 50 L80 30 L100 62Z" fill="#fff" opacity=".85"/><circle cx="78" cy="24" r="7" fill="#fff"/>':p.type==="game"?'<path d="M60 22 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#fff"/>':'<path d="M18 64 C40 40 55 70 78 44 S100 40 104 30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="104" cy="30" r="6" fill="#fff"/>';return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="120" height="80" fill="${c}"/>${icon}</svg>`}
+function thumb(p){if(p.photos&&p.photos.length)return `<img src="${esc(p.photos[0])}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`;const c=TYPES[p.type].c;const icon=p.type==="coffee"?'<path d="M38 34h40v18a16 16 0 0 1-16 16h-8a16 16 0 0 1-16-16z" fill="#fff"/><path d="M78 38h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 14c-4 6 4 8 0 14M62 14c-4 6 4 8 0 14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':p.type==="water"?'<path d="M60 16 C72 34 82 44 82 56 a22 22 0 0 1 -44 0 C38 44 48 34 60 16Z" fill="#fff"/>':p.type==="fire"?'<path d="M60 14 C74 30 80 40 74 54 C70 62 50 62 46 54 C42 44 52 40 54 30 C58 38 62 38 60 14Z" fill="#fff"/><path d="M36 68 L84 60 M36 60 L84 68" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':p.type==="overlook"?'<path d="M20 62 L45 38 L60 50 L80 30 L100 62Z" fill="#fff" opacity=".85"/><circle cx="78" cy="24" r="7" fill="#fff"/>':p.type==="game"?'<path d="M60 22 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#fff"/>':'<path d="M18 64 C40 40 55 70 78 44 S100 40 104 30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="104" cy="30" r="6" fill="#fff"/>';return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="120" height="80" fill="${c}"/>${icon}</svg>`}
 const chips=p=>p.amen?`<div class="chips">${p.amen.map(a=>`<span>${esc(a)}</span>`).join("")}</div>`:"";
 function renderList(){
   const v=visible();
@@ -334,6 +335,10 @@ svg.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&e.key=
 const hl=(id,on)=>{document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(n=>n.classList.toggle('on',on))};
 ['mouseover','mouseout'].forEach(ev=>document.addEventListener(ev,e=>{const n=e.target.closest&&e.target.closest('[data-id]');if(n)hl(n.dataset.id,ev==='mouseover')}));
 
+function photosHTML(p){
+  const ph=(p.photos||[]).slice(1);if(!ph.length)return '';
+  return `<div class="photos">${ph.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(p.name)}" loading="lazy"></a>`).join('')}</div>`;
+}
 function videoHTML(u){
   if(!u)return '';let m=u.match(/instagram\.com\/(?:reel|reels|p)\/([\w-]+)/);
   if(m)return `<h2>סרטון</h2><div class="vid ig"><iframe src="https://www.instagram.com/reel/${m[1]}/embed" loading="lazy" allowfullscreen scrolling="no" title="סרטון מהאינסטגרם"></iframe></div><p class="sample"><a href="https://www.instagram.com/reel/${m[1]}/">לצפייה באינסטגרם ↗</a></p>`;
@@ -351,7 +356,7 @@ function renderPage(p){
   <h1>${esc(p.name)}</h1><p class="lead">${esc(p.short)}</p>
   <div class="banner">${thumb(p)}</div>
   ${chips(p)}<div class="facts">${f}</div>
-  ${(p.text||'').split(/\n+/).filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${videoHTML(p.video)}${credit}${see}${p.pano?panoHTML():''}${p.type==='overlook'?galHTML():''}${soon}
+  ${(p.text||'').split(/\n+/).filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}${photosHTML(p)}${videoHTML(p.video)}${credit}${see}${p.pano?panoHTML():''}${p.type==='overlook'?galHTML():''}${soon}
   <a class="go" href="https://www.google.com/maps?q=${p.lat},${p.lon}">ניווט למקום ↗</a>`;
   document.getElementById('back').onclick=()=>{location.hash="list"};
   if(p.pano)initPano(p);
@@ -446,11 +451,11 @@ async function loadSheet(){
     if(!res.ok)return;const rows=parseCSV(await res.text());if(rows.length<2)return;
     const out=[];
     for(const c of rows.slice(1)){
-      const [id,show,name,typ,region,local,loc,short,text,facts,amen,see,notes,video]=c.map(x=>(x||'').trim());
+      const [id,show,name,typ,region,local,loc,short,text,facts,amen,see,notes,video,photos]=c.map(x=>(x||'').trim());
       if(!id||!name||show!=='כן')continue;const type=TMAP[typ];if(!type)continue;
       const m=loc.replace(/'/g,'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);if(!m)continue;
       const f={};(facts||'').split(/[;\n]/).forEach(x=>{const i=x.indexOf(':');if(i>0)f[x.slice(0,i).trim()]=x.slice(i+1).trim()});
-      out.push({id,type,name,region,local:local==='כן',lat:+m[1],lon:+m[2],short,text,facts:f,amen:list(amen).length?list(amen):null,see:list(see).length?list(see):null,pano:PANO[id]||null,src:((notes||'').match(/https?:\/\/[^\s)]+/)||[])[0],srcName:/ואדי זרקא/.test(notes||'')?'מפת מעיינות ואדי זרקא של גבעת אור בנימין':'',soon:type==='game'&&/בנייה/.test(facts),video:video||''});
+      out.push({id,type,name,region,local:local==='כן',lat:+m[1],lon:+m[2],short,text,facts:f,amen:list(amen).length?list(amen):null,see:list(see).length?list(see):null,pano:PANO[id]||null,src:((notes||'').match(/https?:\/\/[^\s)]+/)||[])[0],srcName:/ואדי זרקא/.test(notes||'')?'מפת מעיינות ואדי זרקא של גבעת אור בנימין':'',soon:type==='game'&&/בנייה/.test(facts),video:video||'',photos:(photos||'').split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>/^https?:/.test(x)?x:'img/'+x.replace(/^img\//,''))});
     }
     if(!out.length)return;
     PLACES=out;renderStats();renderList();route();
