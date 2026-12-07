@@ -316,11 +316,11 @@ function realMap(){
   try{
     LM=L.map('lmap',{zoomControl:true,attributionControl:true});
     const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-    const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap, SRTM | OpenTopoMap'});
+    const topo=L.tileLayer('https://israelhiking.osm.org.il/Hebrew/Tiles/{z}/{x}/{y}.png',{maxZoom:16,maxNativeZoom:16,attribution:'© <a href="https://israelhiking.osm.org.il">Israel Hiking Map</a>, OpenStreetMap'});
     const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
     topo.addTo(LM);
-    L.control.layers({"טופוגרפית":topo,"רגילה":osm,"לוויין":sat},null,{position:'topleft'}).addTo(LM);
-    let ok=false;topo.on('tileload',()=>{if(!ok){ok=true;fig.classList.add('real');document.getElementById('mapnote').textContent='גררו והגדילו. בפינה אפשר להחליף בין מפה טופוגרפית, רגילה ולוויין.';LM.invalidateSize();fitView()}});
+    L.control.layers({"מפת טיולים":topo,"רגילה":osm,"לוויין":sat},null,{position:'topleft'}).addTo(LM);
+    let ok=false;topo.on('tileload',()=>{if(!ok){ok=true;fig.classList.add('real');document.getElementById('mapnote').textContent='גררו והגדילו. בפינה אפשר להחליף בין מפת טיולים, מפה רגילה ולוויין.';LM.invalidateSize();fitView()}});
     LG=L.layerGroup().addTo(LM);
     fig.classList.add('real');fitView();
     setTimeout(()=>{if(!ok){fig.classList.remove('real')}},4000);
