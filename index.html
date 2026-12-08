@@ -28,6 +28,9 @@ button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 a.panobtn{display:inline-block;margin:14px 0;padding:12px 18px;border-radius:12px;background:var(--ink,#2b2b2b);color:#fff;text-decoration:none;font-weight:700}
 .prevtag{display:inline-block;background:#ffe9a8;color:#5a4300;padding:4px 10px;border-radius:8px;font-weight:700;margin:0 0 10px}
+.mpin span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:16px;line-height:1}
+.typef i{width:22px!important;height:22px!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:12px;font-style:normal}
+@media(max-width:700px){.hero .wrap{padding:18px 16px 20px}.hero h1{font-size:30px}.hero p{font-size:14px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hero svg,.hero .stats,.hero .verse,.hero .who{display:none}}
 h3.sec{font-size:20px;margin:22px 0 6px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
 .vid{margin:14px auto;border-radius:14px;overflow:hidden;background:#000}.vid iframe{width:100%;border:0;display:block}.vid.ig{max-width:420px}.vid.ig iframe{height:640px;background:#fff}.vid.yt iframe{aspect-ratio:16/9;height:auto}
@@ -292,7 +295,8 @@ let PLACES=[
 PLACES=PLACES.filter(p=>!p.hidden);const PANO={};PLACES.forEach(p=>{if(p.pano)PANO[p.id]=p.pano});
 const TYPES={trail:{label:"מסלול",c:"var(--olive)"},water:{label:"מים",c:"var(--water)"},overlook:{label:"תצפית",c:"var(--clay)"},fire:{label:"פרגולות",c:"var(--ochre)"},coffee:{label:"עגלות קפה",c:"var(--coffee)"},game:{label:"משחק",c:"var(--berry)"},farm:{label:"חוות שוות ביקור",c:"var(--farm)"}};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const MC={coffee:"#7A4A2A",trail:'#3F4A2A',water:'#3D7EA6',overlook:'#B5552F',fire:'#C98A10',game:'#A33A5C',farm:'#2E7D4F'};
+const MC={coffee:'#6D3B1F',trail:'#00796B',water:'#1E88E5',overlook:'#D84315',fire:'#F9A825',game:'#8E24AA',farm:'#43A047'};
+const MI={coffee:'☕',trail:'🥾',water:'💧',overlook:'🔭',fire:'⛱️',game:'⭐',farm:'🐐'};
 let filter="all",query="",view="local";
 
 /* קווי מתאר סכמטיים של הארץ (קו אורך, קו רוחב) */
@@ -329,7 +333,7 @@ function renderList(){
 }
 function renderFilters(){const inView=PLACES.filter(p=>view==="all"||p.local);
   const cnt=k=>k==="all"?inView.length:inView.filter(p=>p.type===k).length;
-  document.getElementById('filters').innerHTML=[["all","הכול"],...Object.entries(TYPES).map(([k,t])=>[k,t.label])].filter(([k])=>k==="all"||cnt(k)>0).map(([k,l])=>`<button data-f="${k}" aria-pressed="${k===filter}">${k!=="all"?`<i style="background:${MC[k]}"></i>`:''}${l} <small>${cnt(k)}</small></button>`).join('');}
+  document.getElementById('filters').innerHTML=[["all","הכול"],...Object.entries(TYPES).map(([k,t])=>[k,t.label])].filter(([k])=>k==="all"||cnt(k)>0).map(([k,l])=>`<button data-f="${k}" aria-pressed="${k===filter}">${k!=="all"?`<i style="background:${MC[k]}">${MI[k]||''}</i>`:''}${l} <small>${cnt(k)}</small></button>`).join('');}
 renderFilters();
 document.getElementById('legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.label}</span>`).join('');
 const cnt=k=>PLACES.filter(p=>p.type===k).length;
@@ -434,11 +438,11 @@ function realMap(){
   }catch(_){LM=null}
 }
 
-function fitView(){if(!LM)return;const b=VIEWS[view];LM.fitBounds([[b.s,b.w],[b.n,b.e]]);LM.invalidateSize()}
+function fitView(){if(!LM)return;const b=(view==='local'&&innerWidth<700)?{w:35.24,e:35.52,s:31.80,n:32.06}:VIEWS[view];LM.fitBounds([[b.s,b.w],[b.n,b.e]]);LM.invalidateSize()}
 function drawReal(){
   if(!LM)return;LG.clearLayers();
   visible().forEach(p=>{const col=MC[p.type];
-    L.circleMarker([p.lat,p.lon],{radius:9,color:'#fff',weight:2.5,fillColor:col,fillOpacity:1}).addTo(LG)
+    L.marker([p.lat,p.lon],{icon:L.divIcon({className:'mpin',html:`<span style="background:${col}">${MI[p.type]||''}</span>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]}),title:p.name}).addTo(LG)
      .bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.short)}<br><a href="#${esc(p.id)}">לדף המקום ←</a>`)});
 }
 window.addEventListener('load',()=>{realMap();drawReal();
