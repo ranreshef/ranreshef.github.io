@@ -96,6 +96,7 @@ h3.sec{font-size:20px;margin:22px 0 6px}
 .note{font-size:13px;color:var(--mute);margin:6px 4px 0}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .filters button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
+.typef{margin:0 0 10px;gap:6px}.typef button{padding:7px 12px;min-height:40px;display:inline-flex;align-items:center;gap:6px}.typef i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}.typef small{opacity:.7;font-weight:700}#legend{display:none}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .search{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);margin-bottom:12px}
 .cards{display:grid;gap:14px}
@@ -114,6 +115,7 @@ h3.sec{font-size:20px;margin:22px 0 6px}
   <div class="mapcard">
     <h2>המפה שלי</h2>
     <div class="filters" id="views"><button data-v="local" aria-pressed="true">מזרח בנימין</button><button data-v="all" aria-pressed="false">כל הארץ</button></div>
+    <div class="filters typef" id="filters" role="group" aria-label="סינון לפי סוג"></div>
     <div class="fig" id="fig"><svg id="mapsvg" role="img" aria-label="מפת ארץ ישראל עם המקומות שביקרתי בהם"></svg><div id="lmap"></div></div>
     <div class="legend" id="legend"></div>
     <label class="sprtog" id="sprtog" hidden><input type="checkbox" id="sprchk"> להציג את כל המעיינות (OpenStreetMap)</label>
@@ -121,7 +123,6 @@ h3.sec{font-size:20px;margin:22px 0 6px}
   </div>
   <div id="list">
     <input class="search" id="q" type="search" placeholder="חיפוש מקום, אזור או נושא…" aria-label="חיפוש">
-    <div class="filters" id="filters"></div>
     <div class="cards" id="cards"></div>
     <p class="sample">המקומות כאן הם דוגמאות, כדי לראות איך האתר נראה. את הפרטים שלהם נחליף בשלך.</p>
   </div>
@@ -291,6 +292,7 @@ let PLACES=[
 PLACES=PLACES.filter(p=>!p.hidden);const PANO={};PLACES.forEach(p=>{if(p.pano)PANO[p.id]=p.pano});
 const TYPES={trail:{label:"מסלול",c:"var(--olive)"},water:{label:"מים",c:"var(--water)"},overlook:{label:"תצפית",c:"var(--clay)"},fire:{label:"פרגולות",c:"var(--ochre)"},coffee:{label:"עגלות קפה",c:"var(--coffee)"},game:{label:"משחק",c:"var(--berry)"}};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const MC={coffee:"#7A4A2A",trail:'#3F4A2A',water:'#3D7EA6',overlook:'#B5552F',fire:'#C98A10',game:'#A33A5C'};
 let filter="all",query="",view="local";
 
 /* קווי מתאר סכמטיים של הארץ (קו אורך, קו רוחב) */
@@ -325,14 +327,17 @@ function renderList(){
   document.getElementById('cards').innerHTML=v.length?v.map(p=>`<a class="card" href="#${esc(p.id)}" data-id="${esc(p.id)}"><div class="thumb">${thumb(p)}</div><div><div class="meta"><span class="tag" style="background:${TYPES[p.type].c}">${TYPES[p.type].label}</span><span>${esc(p.region)}</span></div><h3>${p.hiddenRow?"🔒 ":""}${esc(p.name)}</h3><p>${esc(p.short)}</p>${chips(p)}</div></a>`).join(''):`<div class="empty">לא נמצאו מקומות. נסה חיפוש אחר.</div>`;
   drawMap();
 }
-document.getElementById('filters').innerHTML=[["all","הכול"],...Object.entries(TYPES).map(([k,t])=>[k,t.label])].map(([k,l])=>`<button data-f="${k}" aria-pressed="${k==="all"}">${l}</button>`).join('');
+function renderFilters(){const inView=PLACES.filter(p=>view==="all"||p.local);
+  const cnt=k=>k==="all"?inView.length:inView.filter(p=>p.type===k).length;
+  document.getElementById('filters').innerHTML=[["all","הכול"],...Object.entries(TYPES).map(([k,t])=>[k,t.label])].filter(([k])=>k==="all"||cnt(k)>0).map(([k,l])=>`<button data-f="${k}" aria-pressed="${k===filter}">${k!=="all"?`<i style="background:${MC[k]}"></i>`:''}${l} <small>${cnt(k)}</small></button>`).join('');}
+renderFilters();
 document.getElementById('legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.label}</span>`).join('');
 const cnt=k=>PLACES.filter(p=>p.type===k).length;
 const renderStats=()=>{document.getElementById('stats').innerHTML=`<div><b>${cnt("trail")}</b><span>מסלולים</span></div><div><b>${cnt("water")}</b><span>מקומות מים</span></div><div><b>${cnt("overlook")}</b><span>תצפיות</span></div><div><b>${cnt("fire")}</b><span>פרגולות</span></div><div><b>${cnt("coffee")}</b><span>עגלות קפה</span></div><div><b>${cnt("game")}</b><span>משחקים</span></div>`};renderStats();
-document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap();drawReal();renderList();fitView()});
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderFilters();drawMap();drawReal();renderList();fitView()});
 
-document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
-document.getElementById('q').addEventListener('input',e=>{query=e.target.value;renderList()});
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList();if(typeof drawReal==='function')drawReal()});
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value;renderList();if(typeof drawReal==='function')drawReal()});
 svg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)location.hash=g.dataset.id});
 svg.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&e.key==="Enter")location.hash=g.dataset.id});
 const hl=(id,on)=>{document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(n=>n.classList.toggle('on',on))};
@@ -428,7 +433,7 @@ function realMap(){
     setTimeout(()=>{if(!ok){fig.classList.remove('real')}},4000);
   }catch(_){LM=null}
 }
-const MC={coffee:"#7A4A2A",trail:'#3F4A2A',water:'#3D7EA6',overlook:'#B5552F',fire:'#C98A10',game:'#A33A5C'};
+
 function fitView(){if(!LM)return;const b=VIEWS[view];LM.fitBounds([[b.s,b.w],[b.n,b.e]]);LM.invalidateSize()}
 function drawReal(){
   if(!LM)return;LG.clearLayers();
@@ -462,7 +467,7 @@ async function loadSheet(){
       out.push({id,type,name,region,local:local==='כן',lat:+m[1],lon:+m[2],short,text,facts:f,amen:list(amen).length?list(amen):null,see:list(see).length?list(see):null,pano:PANO[id]||null,src:((notes||'').match(/https?:\/\/[^\s)]+/)||[])[0],srcName:/ואדי זרקא/.test(notes||'')?'מפת מעיינות ואדי זרקא של גבעת אור בנימין':'',hiddenRow:show!=='כן',soon:type==='game'&&/בנייה/.test(facts),video:video||'',panoUrl:(pano||'').trim(),photos:(photos||'').split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>/^https?:/.test(x)?x:'img/'+x.replace(/^img\//,''))});
     }
     if(!out.length)return;
-    PLACES=out;renderStats();renderList();route();
+    PLACES=out;renderStats();renderFilters();renderList();route();
   }catch(_){}
 }
 loadSheet();
