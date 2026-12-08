@@ -15,7 +15,7 @@
    LAYOUT: פס כותרת עם נוף, ואז מפה + רשימת מקומות, דף לכל מקום */
 :root{color-scheme:light dark;
 --bg:light-dark(#F3EDE0,#1B1D16);--paper:light-dark(#FBF7EE,#24271D);--ink:light-dark(#2A2619,#EEE7D6);--mute:light-dark(#6B6450,#B3AB95);
---olive:light-dark(#3F4A2A,#A9B884);--water:light-dark(#3D7EA6,#7FB3CB);--ochre:light-dark(#C98A10,#E8B23E);--clay:light-dark(#B5552F,#E08A62);--berry:light-dark(#A33A5C,#E07C9C);--coffee:light-dark(#7A4A2A,#C99A72);--line:light-dark(#DCD2BC,#3A3D30)}
+--olive:light-dark(#3F4A2A,#A9B884);--water:light-dark(#3D7EA6,#7FB3CB);--ochre:light-dark(#C98A10,#E8B23E);--clay:light-dark(#B5552F,#E08A62);--berry:light-dark(#A33A5C,#E07C9C);--coffee:light-dark(#7A4A2A,#C99A72);--farm:light-dark(#2E7D4F,#6FCF97);--line:light-dark(#DCD2BC,#3A3D30)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
@@ -290,9 +290,9 @@ let PLACES=[
 ];
 /* ================================================================ */
 PLACES=PLACES.filter(p=>!p.hidden);const PANO={};PLACES.forEach(p=>{if(p.pano)PANO[p.id]=p.pano});
-const TYPES={trail:{label:"מסלול",c:"var(--olive)"},water:{label:"מים",c:"var(--water)"},overlook:{label:"תצפית",c:"var(--clay)"},fire:{label:"פרגולות",c:"var(--ochre)"},coffee:{label:"עגלות קפה",c:"var(--coffee)"},game:{label:"משחק",c:"var(--berry)"}};
+const TYPES={trail:{label:"מסלול",c:"var(--olive)"},water:{label:"מים",c:"var(--water)"},overlook:{label:"תצפית",c:"var(--clay)"},fire:{label:"פרגולות",c:"var(--ochre)"},coffee:{label:"עגלות קפה",c:"var(--coffee)"},game:{label:"משחק",c:"var(--berry)"},farm:{label:"חוות שוות ביקור",c:"var(--farm)"}};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const MC={coffee:"#7A4A2A",trail:'#3F4A2A',water:'#3D7EA6',overlook:'#B5552F',fire:'#C98A10',game:'#A33A5C'};
+const MC={coffee:"#7A4A2A",trail:'#3F4A2A',water:'#3D7EA6',overlook:'#B5552F',fire:'#C98A10',game:'#A33A5C',farm:'#2E7D4F'};
 let filter="all",query="",view="local";
 
 /* קווי מתאר סכמטיים של הארץ (קו אורך, קו רוחב) */
@@ -320,7 +320,7 @@ function drawMap(){
 const ro=new ResizeObserver(drawMap);ro.observe(svg);
 
 function visible(){const q=query.trim();return PLACES.filter(p=>(view==="all"||p.local)&&(filter==="all"||p.type===filter)&&(!q||[p.name,p.region,p.short,p.text].join(' ').includes(q)))}
-function thumb(p){if(p.photos&&p.photos.length)return `<img src="${esc(p.photos[0])}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`;const c=TYPES[p.type].c;const icon=p.type==="coffee"?'<path d="M38 34h40v18a16 16 0 0 1-16 16h-8a16 16 0 0 1-16-16z" fill="#fff"/><path d="M78 38h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 14c-4 6 4 8 0 14M62 14c-4 6 4 8 0 14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':p.type==="water"?'<path d="M60 16 C72 34 82 44 82 56 a22 22 0 0 1 -44 0 C38 44 48 34 60 16Z" fill="#fff"/>':p.type==="fire"?'<path d="M60 14 C74 30 80 40 74 54 C70 62 50 62 46 54 C42 44 52 40 54 30 C58 38 62 38 60 14Z" fill="#fff"/><path d="M36 68 L84 60 M36 60 L84 68" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':p.type==="overlook"?'<path d="M20 62 L45 38 L60 50 L80 30 L100 62Z" fill="#fff" opacity=".85"/><circle cx="78" cy="24" r="7" fill="#fff"/>':p.type==="game"?'<path d="M60 22 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#fff"/>':'<path d="M18 64 C40 40 55 70 78 44 S100 40 104 30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="104" cy="30" r="6" fill="#fff"/>';return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="120" height="80" fill="${c}"/>${icon}</svg>`}
+function thumb(p){if(p.photos&&p.photos.length)return `<img src="${esc(p.photos[0])}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`;const c=TYPES[p.type].c;const icon=p.type==="coffee"?'<path d="M38 34h40v18a16 16 0 0 1-16 16h-8a16 16 0 0 1-16-16z" fill="#fff"/><path d="M78 38h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 14c-4 6 4 8 0 14M62 14c-4 6 4 8 0 14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':p.type==="water"?'<path d="M60 16 C72 34 82 44 82 56 a22 22 0 0 1 -44 0 C38 44 48 34 60 16Z" fill="#fff"/>':p.type==="fire"?'<path d="M60 14 C74 30 80 40 74 54 C70 62 50 62 46 54 C42 44 52 40 54 30 C58 38 62 38 60 14Z" fill="#fff"/><path d="M36 68 L84 60 M36 60 L84 68" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':p.type==="overlook"?'<path d="M20 62 L45 38 L60 50 L80 30 L100 62Z" fill="#fff" opacity=".85"/><circle cx="78" cy="24" r="7" fill="#fff"/>':p.type==="farm"?'<path d="M36 66V40l24-18 24 18v26z" fill="#fff"/><path d="M52 66V50h16v16" fill="none" stroke="var(--farm)" stroke-width="4"/><path d="M52 50l16 16M68 50L52 66" stroke="var(--farm)" stroke-width="3"/>':p.type==="game"?'<path d="M60 22 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#fff"/>':'<path d="M18 64 C40 40 55 70 78 44 S100 40 104 30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="104" cy="30" r="6" fill="#fff"/>';return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="120" height="80" fill="${c}"/>${icon}</svg>`}
 const chips=p=>p.amen?`<div class="chips">${p.amen.map(a=>`<span>${esc(a)}</span>`).join("")}</div>`:"";
 function renderList(){
   const v=visible();
@@ -450,7 +450,7 @@ window.addEventListener('load',()=>{realMap();drawReal();
 });
 /* ===== טעינת המקומות מגיליון Google ===== */
 const SHEET='1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo';
-const TMAP={"מסלול":"trail","מים":"water","תצפית":"overlook","פרגולה":"fire","פרגולות":"fire","משחק":"game","עגלת קפה":"coffee","עגלות קפה":"coffee","קפה":"coffee"};
+const TMAP={"מסלול":"trail","מים":"water","תצפית":"overlook","פרגולה":"fire","פרגולות":"fire","משחק":"game","עגלת קפה":"coffee","עגלות קפה":"coffee","קפה":"coffee","חווה":"farm","חוות":"farm","חוות שוות ביקור":"farm"};
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 const list=v=>(v||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
 const PREV=/[?&]preview/.test(location.search);
