@@ -363,7 +363,7 @@ function videoHTML(u){
 function renderPage(p){
   const f=Object.entries(p.facts||{}).map(([k,v])=>`<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
   const see=p.see?`<h2>מה רואים מכאן</h2><ul>${p.see.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'';
-  const credit=p.type!=='coffee'&&p.src?`<p class="sample">המידע מתוך <a href="${esc(p.src)}">${esc(p.srcName||'המקור')}</a>. המצב בשטח משתנה, כדאי לבדוק לפני שיוצאים.</p>`:p.type==='coffee'?`<p class="sample">המידע מתוך <a href="${esc(p.src||'https://katzr.net/808e2f')}">רשימת עגלות הקפה של אביתר ליכטמן (בשבילי הארץ)</a>. שעות הפתיחה משתנות, כדאי לבדוק לפני שיוצאים. המיקום במפה משוער.</p>`:'';
+  const credit=p.type!=='coffee'&&p.src?`<p class="sample">המידע מתוך <a href="${esc(p.src)}">${esc(p.srcName||'המקור')}</a>. המצב בשטח משתנה, כדאי לבדוק לפני שיוצאים. המידע באתר מתעדכן פעם בשבוע, בימי חמישי.</p>`:p.type==='coffee'?`<p class="sample">המידע מתוך <a href="${esc(p.src||'https://katzr.net/808e2f')}">רשימת עגלות הקפה של אביתר ליכטמן (בשבילי הארץ)</a>. שעות הפתיחה משתנות, כדאי לבדוק לפני שיוצאים. המיקום במפה משוער. הרשימה באתר מתעדכנת פעם בשבוע, בימי חמישי.</p>`:'';
   const soon=p.soon?`<div class="soon"><h3 style="font-size:22px;margin-bottom:6px">המשחק בבנייה</h3>בקרוב אפשר יהיה לשחק כאן ישירות מהטלפון, עם GPS וסריקת QR, בלי הרשמה.</div>`:'';
   document.getElementById('pagebody').innerHTML=`<button class="back" id="back">→ חזרה למפה</button>
   <div class="meta"><span class="tag" style="background:${TYPES[p.type].c}">${TYPES[p.type].label}</span><span>${esc(p.region)}</span></div>
