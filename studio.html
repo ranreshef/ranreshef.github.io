@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ניהול האתר · על הדרך</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EDE0,#1B1D16);--paper:light-dark(#FBF7EE,#24271D);--ink:light-dark(#2A2619,#EEE7D6);--mute:light-dark(#6B6450,#B3AB95);--olive:light-dark(#3F4A2A,#A9B884);--line:light-dark(#DCD2BC,#3A3D30);--ochre:light-dark(#C98A10,#E8B23E);--clay:light-dark(#B5552F,#E08A62);--ok:light-dark(#2E7D4F,#6FCF97);--field:light-dark(#fff,#1F2219)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Assistant,Arial,sans-serif}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;margin:0;line-height:1.15}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+input,select,textarea{background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px;width:100%}
+textarea{min-height:90px;resize:vertical;line-height:1.5}
+button{cursor:pointer;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 14px;min-height:42px;font-weight:700}
+button.pri{background:var(--olive);border-color:var(--olive);color:#fff}
+@media (prefers-color-scheme:dark){button.pri{color:#1B1D16}}
+button.warn{border-color:var(--clay);color:var(--clay)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.top{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line)}
+.top .in{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:24px;font-weight:900;display:flex;align-items:center;gap:10px}
+.top h1 img{height:30px}
+.top .sp{flex:1}
+#dirty{font-weight:700;color:var(--clay)}
+#dirty.clean{color:var(--ok)}
+.tabs{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;white-space:nowrap;padding:10px 12px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--ochre);color:var(--olive)}
+.tabs .n{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--line);font-size:13px;margin-inline-start:4px}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.note{background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--ochre);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.note.bad{border-inline-start-color:var(--clay)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar input{flex:1 1 220px;width:auto}.bar select{width:auto}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.row .th{width:64px;height:64px;border-radius:10px;background:var(--line) center/cover no-repeat;display:grid;place-items:center;font-size:26px}
+.row b{font-size:17px;display:block}
+.row .meta{font-size:14px;color:var(--mute)}
+.row .flags{font-size:13px;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap}
+.flag{padding:1px 8px;border-radius:99px;background:light-dark(#FDECC8,#4A3A10)}
+.flag.red{background:light-dark(#F8D7CC,#4A2216)}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.sw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;cursor:pointer;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);min-height:42px;user-select:none}
+.sw input{width:20px;height:20px;min-height:0;accent-color:var(--ok)}
+.sw.on{border-color:var(--ok);color:var(--ok)}
+@media (max-width:700px){.row{grid-template-columns:52px 1fr}.row .th{width:52px;height:52px}.acts{grid-column:1/-1;justify-content:flex-start}}
+dialog{border:0;border-radius:16px;padding:0;width:min(980px,96vw);max-height:94vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(20,16,8,.55)}
+.dh{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dh h2{flex:1;font-size:22px}
+.db{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.db .full{grid-column:1/-1}
+@media (max-width:760px){.db{grid-template-columns:1fr}}
+label.f{display:grid;gap:4px;font-weight:700;font-size:14px}
+label.f small{font-weight:400;color:var(--mute)}
+#emap{height:280px;border-radius:12px;border:1px solid var(--line)}
+.ll{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.ll input{flex:1 1 140px;width:auto;direction:ltr;text-align:left}
+.facts{display:grid;gap:6px}
+.facts .fr{display:grid;grid-template-columns:1fr 2fr auto;gap:6px}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.ph{position:relative;width:120px}
+.ph img{width:120px;height:90px;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.ph .pa{display:flex;gap:4px;margin-top:4px}.ph .pa button{flex:1;min-height:32px;padding:2px;font-size:13px}
+.ph .cov{position:absolute;top:4px;right:4px;background:var(--ochre);color:#fff;font-size:12px;padding:0 6px;border-radius:6px}
+.origin{background:light-dark(#EEF3E6,#26301C);border-radius:12px;padding:10px 14px;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.colors label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.colors input[type=color]{width:48px;height:38px;padding:2px;min-height:0}
+#pv{width:100%;height:620px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sug{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.sug .acts{justify-content:flex-start}
+.muted{color:var(--mute);font-size:14px}
+.toast{position:fixed;bottom:16px;inset-inline-start:16px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+ol.steps li{margin:6px 0}
+code{direction:ltr;unicode-bidi:embed;background:var(--line);padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="in">
+    <h1><img src="img/logo-mark.png" alt="">ניהול האתר</h1>
+    <span id="dirty" class="clean">הכול שמור</span>
+    <span class="sp"></span>
+    <button id="btnNew">＋ מקום חדש</button>
+    <button id="btnPreview">👁 תצוגה מקדימה של האתר</button>
+    <button id="btnSave" class="pri">💾 שמירה ופרסום</button>
+    <a href="admin.html" class="muted">מרכז ניהול</a>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div>
+<main id="main"></main>
+
+<dialog id="dlg"><form method="dialog" id="frm" autocomplete="off"></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ===== הגדרות ===== */
+const OWNER='ranreshef',REPO='ranreshef.github.io',BRANCH='main';
+const FILES={places:'data/places.json',sugg:'data/suggestions.json',site:'data/site.json'};
+const TYPES={trail:'מסלול',water:'מים',overlook:'תצפית',fire:'פרגולה',coffee:'עגלת קפה',game:'משחק',farm:'חווה שווה ביקור'};
+const ICON={trail:'🥾',water:'💧',overlook:'🔭',fire:'🔥',coffee:'☕',game:'🧩',farm:'🌾'};
+const STATUS={published:'מפורסם באתר',draft:'טיוטה',suggestion:'הצעה של Claude',archived:'בארכיון'};
+const TABS=[['published','באתר'],['draft','טיוטות'],['suggestion','הצעות של Claude'],['updates','עדכונים מוצעים'],['archived','ארכיון'],['design','עיצוב'],['connect','חיבור ושמירה']];
+const COLORS=[['olive','צבע ראשי (זית)'],['ochre','צבע הדגשה (אוכרה)'],['water','כחול מים'],['clay','אדום חימר'],['bg','רקע הדף'],['paper','רקע כרטיסים'],['hero','רקע פס הכותרת']];
+const WORK='otd-studio-work',TOKEN='otd-gh-token';
+
+/* ===== מצב ===== */
+let S={places:[],sugg:{version:1,items:[]},site:{}};let BASE={};let SHA={};
+let tab='draft',q='',ft='',editing=null,emap=null,emk=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const tok=()=>localStorage.getItem(TOKEN)||'';
+function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),ms)}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ser={places:()=>JSON.stringify({version:1,updated:new Date().toISOString().slice(0,10),places:S.places},null,1),sugg:()=>JSON.stringify(S.sugg,null,1),site:()=>JSON.stringify(S.site,null,1)};
+function changed(){const c=[];if(JSON.stringify(S.places)!==JSON.stringify(BASE.places))c.push('places');if(JSON.stringify(S.sugg)!==JSON.stringify(BASE.sugg))c.push('sugg');if(JSON.stringify(S.site)!==JSON.stringify(BASE.site))c.push('site');return c}
+function touch(){
+  localStorage.setItem(WORK,JSON.stringify({S,BASE,SHA,at:Date.now()}));
+  localStorage.setItem('otd-draft-places',JSON.stringify({places:S.places}));
+  localStorage.setItem('otd-draft-site',JSON.stringify(S.site));
+  const c=changed(),el=$('#dirty');
+  if(c.length){const n=countDiff();el.textContent=`⚠️ ${n} שינויים שעוד לא פורסמו`;el.className=''}else{el.textContent='✓ הכול שמור ומפורסם';el.className='clean'}
+  renderTabs();
+}
+function countDiff(){let n=0;const b=new Map((BASE.places||[]).map(p=>[p.id,JSON.stringify(p)]));const cur=new Set();
+  for(const p of S.places){cur.add(p.id);if(b.get(p.id)!==JSON.stringify(p))n++}for(const id of b.keys())if(!cur.has(id))n++;
+  if(JSON.stringify(S.sugg)!==JSON.stringify(BASE.sugg))n++;if(JSON.stringify(S.site)!==JSON.stringify(BASE.site))n++;return n}
+
+/* ===== GitHub ===== */
+const b64e=str=>{const by=new TextEncoder().encode(str);let s='';for(let i=0;i<by.length;i+=0x8000)s+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(s)};
+const b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/${path}`,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok(),...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;try{e.msg=(await r.json()).message}catch(_){}throw e}
+  return r.status===204?null:r.json();
+}
+async function readFile(path){
+  if(tok()){const j=await gh(`contents/${path}?ref=${BRANCH}&t=${Date.now()}`);SHA[path]=j.sha;return JSON.parse(b64d(j.content))}
+  const r=await fetch(path+'?t='+Date.now());if(!r.ok)throw new Error('לא נמצא '+path);return r.json();
+}
+async function putFile(path,content,msg,isB64){
+  const body={message:msg,content:isB64?content:b64e(content),branch:BRANCH};if(SHA[path])body.sha=SHA[path];
+  const j=await gh(`contents/${path}`,{method:'PUT',body:JSON.stringify(body)});SHA[path]=j.content.sha;return j;
+}
+
+/* ===== טעינה ===== */
+async function load(fromServer){
+  const w=!fromServer&&JSON.parse(localStorage.getItem(WORK)||'null');
+  if(w&&w.S&&w.BASE){S=w.S;BASE=w.BASE;SHA=w.SHA||{};touch();render();if(changed().length)toast('המשכתי מהשינויים שעוד לא פורסמו');return}
+  try{
+    const [p,s,site]=await Promise.all([readFile(FILES.places),readFile(FILES.sugg),readFile(FILES.site)]);
+    S={places:p.places||[],sugg:s,site};BASE=clone(S);touch();render();
+  }catch(e){$('#main').innerHTML=`<div class="note bad">לא הצלחתי לטעון את הנתונים (${esc(e.msg||e.message)}). אם הוגדר מפתח, כדאי לבדוק אותו בלשונית "חיבור ושמירה".</div>`;tab='connect';renderTabs();renderConnect()}
+}
+
+/* ===== לשוניות ===== */
+function counts(){const c={published:0,draft:0,suggestion:0,archived:0};S.places.forEach(p=>c[p.status]=(c[p.status]||0)+1);c.updates=(S.sugg.items||[]).filter(x=>x.status==='pending').length;return c}
+function renderTabs(){const c=counts();$('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${l}${c[k]!=null?`<span class="n">${c[k]}</span>`:''}</button>`).join('')}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderTabs();render()};
+function render(){if(['published','draft','suggestion','archived'].includes(tab))renderList();else if(tab==='updates')renderUpdates();else if(tab==='design')renderDesign();else renderConnect()}
+
+/* ===== רשימת מקומות ===== */
+const INTRO={
+  published:'אלה המקומות שמופיעים עכשיו באתר. הורדת הסימון "מפורסם" מחזירה מקום לטיוטות (לא נמחק כלום).',
+  draft:'מקומות שמורים שלא מופיעים באתר. עורכים, ומסמנים "מפורסם" כשהמקום מוכן.',
+  suggestion:'מקומות ש-Claude הציע להוסיף (ממקורות כמו נלך). שום דבר מכאן לא עולה לאתר בלי שתסמן "מפורסם" ותלחץ "שמירה ופרסום".',
+  archived:'מקומות שהוצאו מהעבודה. לא נמחקים ואפשר להחזיר אותם בכל רגע.'};
+function warns(p){const w=[];if(p.lat==null||p.lon==null)w.push(['red','חסר מיקום']);if(!p.short)w.push(['red','חסר תקציר']);if(!p.text)w.push(['','אין הסבר']);if(!(p.photos||[]).length)w.push(['','אין תמונות']);return w}
+function photoUrl(x){return /^https?:/.test(x)?x:'img/'+String(x).replace(/^img\//,'')}
+function renderList(){
+  const regions=[...new Set(S.places.map(p=>p.region).filter(Boolean))];
+  const items=S.places.filter(p=>p.status===tab&&(!ft||p.type===ft)&&(!q||[p.name,p.region,p.short,p.id,p.notes].join(' ').includes(q)));
+  $('#main').innerHTML=`<p class="note">${INTRO[tab]}</p>
+  <div class="bar"><input id="q" type="search" placeholder="חיפוש לפי שם, אזור או מילה…" value="${esc(q)}"><select id="ft"><option value="">כל הסוגים</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${k===ft?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="list">${items.map(p=>{const th=(p.photos||[])[0];const w=warns(p);const pub=p.status==='published';
+    return `<div class="row" data-id="${esc(p.id)}">
+      <div class="th" style="${th?`background-image:url('${esc(photoUrl(th))}')`:''}">${th?'':ICON[p.type]||'📍'}</div>
+      <div><b>${esc(p.name||'(בלי שם)')}</b><div class="meta">${esc(TYPES[p.type]||p.type)} · ${esc(p.region||'בלי אזור')}${p.origin?` · מקור: ${esc(p.origin.source)}`:''}</div>
+      <div class="flags">${w.map(([c,t])=>`<span class="flag ${c}">${t}</span>`).join('')}</div></div>
+      <div class="acts">
+        ${tab!=='archived'?`<label class="sw ${pub?'on':''}"><input type="checkbox" data-a="pub" ${pub?'checked':''}> ${pub?'מפורסם':'לא מפורסם'}</label>`:''}
+        <button type="button" data-a="edit">✏️ עריכה</button>
+        <button type="button" data-a="view">👁</button>
+        ${tab==='suggestion'?`<button type="button" data-a="todraft">לטיוטות</button>`:''}
+        ${tab==='archived'?`<button type="button" data-a="todraft">החזר לטיוטות</button>`:`<button type="button" data-a="arch" title="העברה לארכיון (לא מוחק)">🗄</button>`}
+      </div></div>`}).join('')||'<p class="muted">אין כאן מקומות.</p>'}</div>`;
+  $('#q').oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;renderList();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)};
+  $('#ft').onchange=e=>{ft=e.target.value;renderList()};
+}
+$('#main').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const row=b.closest('.row');if(!row)return;
+  const p=S.places.find(x=>x.id===row.dataset.id);if(!p)return;const a=b.dataset.a;
+  if(a==='edit')openEdit(p);
+  else if(a==='view'){touch();open('index.html?preview#'+encodeURIComponent(p.id),'_blank')}
+  else if(a==='todraft'){p.status='draft';touch();renderList();toast(`"${p.name}" עבר לטיוטות`)}
+  else if(a==='arch'){p.status='archived';touch();renderList();toast(`"${p.name}" עבר לארכיון`)}
+});
+$('#main').addEventListener('change',e=>{
+  const b=e.target.closest('[data-a=pub]');if(!b)return;const p=S.places.find(x=>x.id===b.closest('.row').dataset.id);
+  if(b.checked){if(p.lat==null||p.lon==null||!p.name||!p.short){b.checked=false;toast('אי אפשר לפרסם בלי שם, תקציר ומיקום. פותח לעריכה…');openEdit(p);return}
+    p.status='published';toast(`"${p.name}" יופיע באתר אחרי "שמירה ופרסום"`)}
+  else{p.status='draft';toast(`"${p.name}" יוסר מהאתר אחרי "שמירה ופרסום"`)}
+  touch();renderList();
+});
+
+/* ===== עריכת מקום ===== */
+function slug(s){const t=String(s).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return t||'place-'+Date.now().toString(36)}
+$('#btnNew').onclick=()=>openEdit({id:'',status:'draft',name:'',type:'water',region:'',local:false,lat:null,lon:null,short:'',text:'',facts:[],amen:[],see:[],notes:'',video:'',photos:[],panoUrl:''},true);
+function openEdit(p,isNew){
+  editing={orig:p,isNew,d:clone(p)};const d=editing.d;
+  const regions=[...new Set(S.places.map(x=>x.region).filter(Boolean))];
+  $('#frm').innerHTML=`<div class="dh"><h2>${isNew?'מקום חדש':'עריכה: '+esc(d.name)}</h2>
+    <button type="button" id="eView">👁 תצוגה מקדימה</button><button type="button" id="eCancel">ביטול</button><button type="button" class="pri" id="eOk">שמור טיוטה</button></div>
+  <div class="db">
+    ${d.origin?`<div class="origin full">💡 <b>הצעה של Claude</b> · ${esc(d.origin.date)} · מקור: ${esc(d.origin.source)}<br>${esc(d.origin.sourceSays||'')}</div>`:''}
+    <label class="f">שם המקום<input name="name" value="${esc(d.name)}" required></label>
+    <label class="f">מזהה <small>(באנגלית, בלי רווחים. משמש בכתובת הדף)</small><input name="id" value="${esc(d.id)}" ${isNew?'':'readonly'} dir="ltr" placeholder="ein-prat"></label>
+    <label class="f">סוג<select name="type">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${k===d.type?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="f">אזור<input name="region" value="${esc(d.region)}" list="regs"><datalist id="regs">${regions.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></label>
+    <label class="f">מצב<select name="status">${Object.entries(STATUS).map(([k,l])=>`<option value="${k}" ${k===d.status?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="f" style="align-content:end"><span class="sw"><input type="checkbox" name="local" ${d.local?'checked':''}> מופיע גם בתצוגת "מזרח בנימין"</span></label>
+    <label class="f full">תקציר <small>(שורה אחת שמופיעה ברשימה)</small><textarea name="short" style="min-height:60px">${esc(d.short)}</textarea></label>
+    <label class="f full">הסבר <small>(הטקסט המלא בדף המקום. שורה חדשה = פסקה חדשה)</small><textarea name="text" style="min-height:170px">${esc(d.text)}</textarea></label>
+    <div class="full"><b>מיקום</b> <span class="muted">גוררים את הסיכה או לוחצים על המפה. אפשר גם להדביק נ״צ.</span>
+      <div id="emap"></div>
+      <div class="ll"><input id="eLat" placeholder="קו רוחב 31.95" value="${d.lat??''}"><input id="eLon" placeholder="קו אורך 35.34" value="${d.lon??''}"><input id="ePaste" placeholder="הדבקה: 31.95, 35.34"><button type="button" id="eMe">📍 המיקום שלי</button></div></div>
+    <div class="full"><b>פרטים</b> <span class="muted">(למשל: משך – שעתיים)</span><div class="facts" id="eFacts"></div><button type="button" id="eAddFact" style="margin-top:6px">＋ פרט</button></div>
+    <label class="f">מה יש במקום <small>(מופרד בפסיקים)</small><input name="amen" value="${esc((d.amen||[]).join(', '))}"></label>
+    <label class="f">מה רואים מכאן <small>(לתצפיות, מופרד בפסיקים)</small><input name="see" value="${esc((d.see||[]).join(', '))}"></label>
+    <div class="full"><b>תמונות</b> <span class="muted">הראשונה היא תמונת השער. לפני העלאה לטשטש פנים. התמונות מוקטנות אוטומטית ל-900 פיקסל.</span>
+      <div class="photos" id="ePhotos"></div>
+      <div class="ll"><input type="file" id="eFile" accept="image/*" multiple style="flex:2 1 220px"><input id="eUrl" placeholder="או שם קובץ קיים / קישור לתמונה"><button type="button" id="eAddUrl">הוסף</button></div></div>
+    <label class="f">סרטון <small>(קישור לאינסטגרם או יוטיוב)</small><input name="video" value="${esc(d.video)}" dir="ltr"></label>
+    <label class="f">פנורמה <small>(נתיב לדף הפנורמה)</small><input name="panoUrl" value="${esc(d.panoUrl)}" dir="ltr"></label>
+    <label class="f full">הערות פנימיות <small>(לא מוצג באתר. קישור ראשון כאן מופיע כ"מקור")</small><textarea name="notes" style="min-height:60px">${esc(d.notes)}</textarea></label>
+  </div>`;
+  renderFacts();renderPhotos();$('#dlg').showModal();
+  setTimeout(()=>{if(emap){emap.remove();emap=null}
+    if(!window.L){$('#emap').innerHTML='<p class="muted" style="padding:12px">המפה לא נטענה. אפשר להקליד או להדביק מיקום למטה.</p>';const st=(la,lo)=>{d.lat=+(+la).toFixed(6);d.lon=+(+lo).toFixed(6);$('#eLat').value=d.lat;$('#eLon').value=d.lon};$('#eLat').onchange=$('#eLon').onchange=()=>{const la=parseFloat($('#eLat').value),lo=parseFloat($('#eLon').value);if(isFinite(la)&&isFinite(lo))st(la,lo)};$('#ePaste').onchange=e=>{const m=e.target.value.replace(/'/g,'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);if(m){st(m[1],m[2]);e.target.value=''}};return}
+    const has=d.lat!=null&&d.lon!=null;emap=L.map('emap').setView(has?[d.lat,d.lon]:[31.955,35.345],has?15:11);
+    const hike=L.tileLayer('https://israelhiking.osm.org.il/Hebrew/Tiles/{z}/{x}/{y}.png',{maxZoom:18,maxNativeZoom:16,attribution:'© Israel Hiking Map, OpenStreetMap'}).addTo(emap);
+    const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
+    L.control.layers({"מפת טיולים":hike,"לוויין":sat},null,{position:'topleft'}).addTo(emap);
+    emk=L.marker(has?[d.lat,d.lon]:[31.955,35.345],{draggable:true,opacity:has?1:.45}).addTo(emap);
+    const set=(la,lo,pan)=>{d.lat=+(+la).toFixed(6);d.lon=+(+lo).toFixed(6);emk.setLatLng([d.lat,d.lon]).setOpacity(1);$('#eLat').value=d.lat;$('#eLon').value=d.lon;if(pan)emap.setView([d.lat,d.lon],16)};
+    emk.on('dragend',()=>{const l=emk.getLatLng();set(l.lat,l.lng)});emap.on('click',e=>set(e.latlng.lat,e.latlng.lng));
+    const fromInputs=()=>{const la=parseFloat($('#eLat').value),lo=parseFloat($('#eLon').value);if(isFinite(la)&&isFinite(lo))set(la,lo,true)};
+    $('#eLat').onchange=fromInputs;$('#eLon').onchange=fromInputs;
+    $('#ePaste').onchange=e=>{const m=e.target.value.replace(/'/g,'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);if(m){set(m[1],m[2],true);e.target.value=''}else toast('לא זיהיתי מיקום')};
+    $('#eMe').onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>set(p.coords.latitude,p.coords.longitude,true),()=>toast('לא התקבל מיקום'),{enableHighAccuracy:true});
+    emap.invalidateSize();
+  },60);
+  $('#eCancel').onclick=()=>{$('#dlg').close()};
+  $('#eOk').onclick=()=>{if(saveEdit())$('#dlg').close()};
+  $('#eView').onclick=()=>{if(saveEdit(true))open('index.html?preview#'+encodeURIComponent(editing.d.id),'_blank')};
+  $('#eAddFact').onclick=()=>{readFacts();d.facts.push(['','']);renderFacts()};
+  $('#eAddUrl').onclick=()=>{const v=$('#eUrl').value.trim();if(v){d.photos.push(v.replace(/^img\//,''));$('#eUrl').value='';renderPhotos()}};
+  $('#eFile').onchange=uploadPhotos;
+}
+function renderFacts(){const d=editing.d;$('#eFacts').innerHTML=(d.facts||[]).map(([k,v],i)=>`<div class="fr"><input data-fk="${i}" value="${esc(k)}" placeholder="נושא"><input data-fv="${i}" value="${esc(v)}" placeholder="פרט"><button type="button" data-fx="${i}" title="הסרה">✕</button></div>`).join('');
+  $('#eFacts').onclick=e=>{const x=e.target.closest('[data-fx]');if(!x)return;readFacts();d.facts.splice(+x.dataset.fx,1);renderFacts()}}
+function readFacts(){const d=editing.d;d.facts=[...document.querySelectorAll('#eFacts .fr')].map(r=>[r.children[0].value.trim(),r.children[1].value.trim()])}
+function renderPhotos(){const d=editing.d;$('#ePhotos').innerHTML=(d.photos||[]).map((x,i)=>`<div class="ph">${i===0?'<span class="cov">שער</span>':''}<img src="${esc(photoUrl(x))}" alt=""><div class="pa">${i?`<button type="button" data-pc="${i}" title="לתמונת שער">⭐</button>`:''}<button type="button" data-pl="${i}" title="הזזה שמאלה">◀</button><button type="button" data-px="${i}" title="הורדה מהרשימה (הקובץ נשאר)">✕</button></div></div>`).join('')||'<span class="muted">אין תמונות עדיין</span>';
+  $('#ePhotos').onclick=e=>{const b=e.target.closest('button');if(!b)return;const P=d.photos;
+    if(b.dataset.pc){const [x]=P.splice(+b.dataset.pc,1);P.unshift(x)}
+    else if(b.dataset.pl){const i=+b.dataset.pl;if(i<P.length-1)[P[i],P[i+1]]=[P[i+1],P[i]]}
+    else if(b.dataset.px)P.splice(+b.dataset.px,1);renderPhotos()}}
+function saveEdit(keepOpen){
+  const d=editing.d,f=$('#frm');readFacts();
+  d.name=f.name.value.trim();d.type=f.type.value;d.region=f.region.value.trim();d.status=f.status.value;d.local=f.local.checked;
+  d.short=f.short.value.trim();d.text=f.text.value.trim();d.video=f.video.value.trim();d.panoUrl=f.panoUrl.value.trim();d.notes=f.notes.value.trim();
+  const sp=s=>s.split(/[,،]/).map(x=>x.trim()).filter(Boolean);d.amen=sp(f.amen.value);d.see=sp(f.see.value);
+  d.facts=d.facts.filter(([k,v])=>k||v);
+  if(!d.name){toast('חסר שם');return false}
+  if(editing.isNew){d.id=slug(f.id.value||'');if(!f.id.value.trim())d.id='place-'+Date.now().toString(36);if(S.places.some(x=>x.id===d.id)){toast('המזהה כבר קיים, בחר אחר');return false}}
+  if(d.status==='published'&&(d.lat==null||!d.short)){toast('כדי לפרסם צריך מיקום ותקציר. נשמר כטיוטה.');d.status='draft';f.status.value='draft'}
+  if(editing.isNew){S.places.unshift(d);editing.isNew=false;editing.orig=d;f.id.readOnly=true}
+  else{Object.keys(editing.orig).forEach(k=>delete editing.orig[k]);Object.assign(editing.orig,clone(d))}
+  touch();if(!keepOpen){render();toast('נשמר. כדי שיופיע באתר: "שמירה ופרסום"')}
+  return true;
+}
+async function uploadPhotos(e){
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  if(!tok()){toast('להעלאת תמונות צריך קודם חיבור (לשונית "חיבור ושמירה")',4000);return}
+  const d=editing.d;const base=(d.id||slug(d.name)||'place').replace(/[^a-z0-9-]/gi,'')||'place';
+  for(const file of files){
+    try{
+      toast('מעלה '+file.name+'…',20000);
+      const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const sc=Math.min(1,900/Math.max(bmp.width,bmp.height));
+      const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.7));const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(blob)});
+      let n=1,name;do{name=`${base}-${n}.jpg`;n++}while(d.photos.includes(name)||S.places.some(p=>(p.photos||[]).includes(name)));
+      delete SHA['img/'+name];
+      await putFile('img/'+name,b64,`תמונה: ${d.name||base}`,true);
+      d.photos.push(name);renderPhotos();toast('התמונה עלתה ✓');
+    }catch(err){toast('העלאה נכשלה: '+(err.msg||err.message),5000)}
+  }
+}
+
+/* ===== עדכונים מוצעים ===== */
+function renderUpdates(){
+  const it=S.sugg.items||[];const pend=it.filter(x=>x.status==='pending'),old=it.filter(x=>x.status!=='pending');
+  const card=x=>`<div class="sug" data-s="${esc(x.id)}"><div><b>${esc(x.placeName)}</b> <span class="muted">· ${esc(x.kind)} · ${esc(x.date)} · מקור: ${esc(x.source)}</span></div>
+    <div>${esc(x.change)}</div>${x.sourceSays?`<div class="muted">מה נכתב במקור: ${esc(x.sourceSays)}</div>`:''}${x.result?`<div class="muted">${esc(x.result)}</div>`:''}
+    ${x.status==='pending'?`<div class="acts">${S.places.some(p=>p.id===x.placeId)?`<button type="button" data-u="open">✏️ פתח את המקום לעריכה</button>`:''}<button type="button" data-u="done" class="pri">✓ ביצעתי / מאשר</button><button type="button" data-u="no">✕ לא רוצה</button></div>`:''}</div>`;
+  $('#main').innerHTML=`<p class="note">הצעות לשינוי במקומות שכבר קיימים (עדכון מצב מים, שעות, הסתרה). פותחים את המקום, מתקנים, ומסמנים "ביצעתי". מקומות חדשים שהוצעו נמצאים בלשונית "הצעות של Claude".</p>
+  <div class="list">${pend.map(card).join('')||'<p class="muted">אין הצעות שמחכות.</p>'}</div>
+  ${old.length?`<h3 style="margin:22px 0 10px">טופלו</h3><div class="list">${old.map(card).join('')}</div>`:''}`;
+  $('#main').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const x=it.find(y=>y.id===b.closest('[data-s]').dataset.s);const u=b.dataset.u;
+    if(u==='open'){openEdit(S.places.find(p=>p.id===x.placeId));return}
+    x.status=u==='done'?'done':'rejected';x.result=(u==='done'?'אושר':'נדחה')+' '+new Date().toLocaleDateString('he-IL');touch();renderUpdates()});
+}
+
+/* ===== עיצוב ===== */
+function renderDesign(){
+  const st=S.site;st.texts=st.texts||{};st.colors=st.colors||{};
+  $('#main').innerHTML=`<p class="note">שינויים כאן מופיעים מיד בתצוגה המקדימה למטה. באתר עצמו הם יופיעו רק אחרי "שמירה ופרסום".</p>
+  <div class="grid2"><div class="card"><h3>טקסטים בראש האתר</h3>
+    <label class="f">שם האתר<input data-t="title" value="${esc(st.texts.title)}"></label>
+    <label class="f">שורת "מי אני"<input data-t="who" value="${esc(st.texts.who)}"></label>
+    <label class="f">פסקת פתיחה<textarea data-t="intro">${esc(st.texts.intro)}</textarea></label>
+    <label class="f">לוגו בפינה<select id="dLogo"><option value="">הסמל הישן (מצפן)</option><option value="img/logo-mark.png">הלוגו שלי (סמל הספר וההרים)</option><option value="img/logo-full.png">הלוגו המלא עם השם</option></select></label>
+  </div><div class="card"><h3>צבעים</h3><div class="colors">${COLORS.map(([k,l])=>`<label><input type="color" data-c="${k}" value="${esc(st.colors[k]||'#3F4A2A')}">${l}${st.colors[k]?'':' <small class="muted">(ברירת מחדל)</small>'}</label>`).join('')}</div>
+    <div class="bar"><button type="button" id="dLogoColors">צבעים לפי הלוגו</button><button type="button" id="dReset">חזרה לצבעים המקוריים</button></div>
+    <label class="f">עיצוב מתקדם <small>(CSS, למי שרוצה)</small><textarea id="dCss" dir="ltr" style="font-family:monospace;font-size:13px">${esc(st.customCss||'')}</textarea></label>
+  </div></div>
+  <h3 style="margin:18px 0 8px">תצוגה מקדימה <button type="button" id="dRef" style="min-height:32px;padding:2px 10px">רענון</button></h3>
+  <iframe id="pv" src="index.html?preview&t=${Date.now()}" title="תצוגה מקדימה"></iframe>`;
+  $('#dLogo').value=st.logo||'';
+  const re=()=>{touch();clearTimeout(re.t);re.t=setTimeout(()=>{$('#pv').src='index.html?preview&t='+Date.now()},500)};
+  $('#main').querySelectorAll('[data-t]').forEach(i=>i.oninput=()=>{st.texts[i.dataset.t]=i.value;re()});
+  $('#main').querySelectorAll('[data-c]').forEach(i=>i.oninput=()=>{st.colors[i.dataset.c]=i.value;re()});
+  $('#dLogo').onchange=e=>{st.logo=e.target.value;re()};
+  $('#dCss').oninput=e=>{st.customCss=e.target.value;re()};
+  $('#dRef').onclick=()=>$('#pv').src='index.html?preview&t='+Date.now();
+  $('#dReset').onclick=()=>{st.colors={olive:'#3F4A2A',ochre:'#C98A10',water:'#3D7EA6',clay:'#B5552F',bg:'#F3EDE0',paper:'#FBF7EE',hero:''};touch();renderDesign()};
+  $('#dLogoColors').onclick=()=>{Object.assign(st.colors,{olive:'#4A6B12',ochre:'#E5A823',water:'#0E4A75',hero:'#4A6B12'});touch();renderDesign()};
+}
+
+/* ===== חיבור ===== */
+function renderConnect(){
+  const has=!!tok();
+  $('#main').innerHTML=`<div class="grid2"><div class="card"><h3>${has?'✓ מחובר':'חיבור לשמירה באתר'}</h3>
+   <p>כדי שהכפתור "שמירה ופרסום" יעבוד, הדף צריך מפתח גישה של GitHub. עושים את זה פעם אחת בכל מחשב או טלפון. המפתח נשמר רק בדפדפן הזה ולא נשלח לשום מקום חוץ מ-GitHub.</p>
+   <ol class="steps"><li>נכנסים ל<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">דף יצירת מפתח ב-GitHub</a>.</li>
+   <li>שם: <code>על הדרך - ניהול</code>. תוקף: שנה.</li>
+   <li>Repository access: בוחרים <b>Only select repositories</b> ואת <code>ranreshef.github.io</code> בלבד.</li>
+   <li>Permissions: <b>Contents</b> = <b>Read and write</b>.</li>
+   <li>לוחצים Generate, מעתיקים את המפתח ומדביקים כאן.</li></ol>
+   <input id="cTok" type="password" placeholder="github_pat_…" dir="ltr" value="">
+   <div class="bar"><button type="button" class="pri" id="cSave">שמירה ובדיקה</button>${has?'<button type="button" class="warn" id="cDel">ניתוק מהדפדפן הזה</button>':''}</div>
+   <p class="muted" id="cMsg"></p></div>
+   <div class="card"><h3>איך זה עובד</h3>
+   <ul><li>כל הנתונים של האתר שמורים בקובץ אחד באתר עצמו (במקום הגיליון).</li>
+   <li>עריכה וסימון "מפורסם" נשמרים קודם אצלך בדפדפן. אפשר לראות הכול ב"תצוגה מקדימה" לפני שזה עולה.</li>
+   <li>"שמירה ופרסום" מעלה את השינויים. האתר מתעדכן תוך דקה-שתיים.</li>
+   <li>שום דבר לא נמחק: הורדה מהאתר מחזירה לטיוטות, ו"🗄" מעביר לארכיון.</li>
+   <li>כל שמירה נרשמת בהיסטוריה של GitHub, כך שאפשר לחזור לכל גרסה קודמת.</li></ul>
+   <div class="bar"><button type="button" id="cReload" class="warn">ביטול השינויים שלא פורסמו וטעינה מחדש מהאתר</button></div></div></div>`;
+  $('#cSave').onclick=async()=>{const v=$('#cTok').value.trim();if(v)localStorage.setItem(TOKEN,v);$('#cMsg').textContent='בודק…';
+    try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw Object.assign(new Error(),{msg:'למפתח אין הרשאת כתיבה'});$('#cMsg').textContent='✓ המפתח עובד. אפשר לשמור ולפרסם.';
+      for(const f of Object.values(FILES)){try{const j=await gh(`contents/${f}?ref=${BRANCH}`);SHA[f]=j.sha}catch(_){}}touch();renderConnect();toast('✓ המפתח עובד. אפשר לשמור ולפרסם.',4000)}
+    catch(e){$('#cMsg').textContent='✕ '+(e.msg||e.message||'המפתח לא עובד')}};
+  if(has)$('#cDel').onclick=()=>{localStorage.removeItem(TOKEN);renderConnect()};
+  $('#cReload').onclick=()=>{if(changed().length&&!confirmBox())return;localStorage.removeItem(WORK);load(true)};
+}
+function confirmBox(){return window.confirm('לבטל את כל השינויים שעוד לא פורסמו?')}
+
+/* ===== שמירה ופרסום ===== */
+$('#btnPreview').onclick=()=>{touch();open('index.html?preview','_blank')};
+$('#btnSave').onclick=async()=>{
+  const c=changed();if(!c.length){toast('אין שינויים לפרסום');return}
+  if(!tok()){tab='connect';renderTabs();renderConnect();toast('צריך להתחבר פעם אחת כדי לשמור',4000);return}
+  const btn=$('#btnSave');btn.disabled=true;btn.textContent='שומר…';
+  try{
+    for(const k of c){
+      if(!SHA[FILES[k]]){try{const j=await gh(`contents/${FILES[k]}?ref=${BRANCH}`);SHA[FILES[k]]=j.sha}catch(_){}}
+      await putFile(FILES[k],ser[k](),'עדכון מדף הניהול: '+({places:'מקומות',sugg:'הצעות',site:'עיצוב'}[k]));
+      BASE[k]=clone(S[k]);
+    }
+    touch();toast('✓ נשמר. האתר יתעדכן תוך דקה-שתיים',5000);
+  }catch(e){
+    touch();
+    if(e.status===409||e.status===422)toast('הקובץ השתנה במקום אחר. לשונית "חיבור ושמירה" ← טעינה מחדש, ואז לבצע שוב.',8000);
+    else if(e.status===401||e.status===403){toast('המפתח לא תקין או פג תוקף. צריך מפתח חדש.',6000);tab='connect';renderTabs();renderConnect()}
+    else toast('השמירה נכשלה: '+(e.msg||e.message),6000);
+  }finally{btn.disabled=false;btn.textContent='💾 שמירה ופרסום'}
+};
+addEventListener('beforeunload',e=>{if(changed().length){e.preventDefault();e.returnValue=''}});
+
+renderTabs();load();
+}
+</script>
+</body>
+</html>
