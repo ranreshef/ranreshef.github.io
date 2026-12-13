@@ -469,7 +469,7 @@ window.addEventListener('load',()=>{realMap();drawReal();
     if(!SL){try{const d=await (await fetch('springs.json')).json();SL=L.layerGroup(d.map(([n,la,lo])=>L.circleMarker([la,lo],{radius:4,color:'#3D7EA6',weight:1,fillColor:'#9cc9e0',fillOpacity:.9}).bindPopup(`<b>${esc(n)}</b><br>מעיין (OpenStreetMap)<br><a href="https://www.google.com/maps?q=${la},${lo}">ניווט ↗</a>`)))}catch(_){chk.checked=false;return}}
     SL.addTo(LM)}}
 });
-/* ===== טעינת המקומות מקובץ הנתונים של האתר (data/places.json), שנערך מדף הניהול studio.html ===== */
+/* ===== טעינת המקומות מקובץ הנתונים של האתר (data/places.json), שנערך מדף הניהול studio.html. הקובץ הציבורי מכיל רק מקומות מפורסמים; הטיוטות במאגר פרטי ===== */
 const PREV=/[?&]preview/.test(location.search);
 const DARK={olive:'#A9B884',water:'#7FB3CB',ochre:'#E8B23E',clay:'#E08A62',bg:'#1B1D16',paper:'#24271D',ink:'#EEE7D6'};
 function draft(k){if(!PREV)return null;try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(_){return null}}
@@ -492,6 +492,7 @@ loadSite();
 async function loadPlaces(){
   try{
     const d=draft('otd-draft-places')||await getJSON('data/places.json');
+    if(PREV&&!draft('otd-draft-places')){const n=document.createElement('p');n.style.cssText='margin:0;padding:10px 16px;background:#E5A823;color:#222;font-weight:700;text-align:center';n.innerHTML='הטיוטות שמורות במאגר פרטי. כדי לראות אותן כאן, פותחים קודם את <a href="studio.html" style="color:inherit">ניהול האתר</a> בדפדפן הזה.';document.body.prepend(n)}
     const out=[];
     for(const p of (d.places||[])){
       if(p.status!=='published'&&!PREV)continue;
@@ -500,7 +501,7 @@ async function loadPlaces(){
       const notes=p.notes||'';
       out.push({id:p.id,type:p.type,name:p.name,region:p.region||'',local:!!p.local,lat:+p.lat,lon:+p.lon,short:p.short||'',text:p.text||'',facts:f,
         amen:(p.amen&&p.amen.length)?p.amen:null,see:(p.see&&p.see.length)?p.see:null,pano:PANO[p.id]||null,
-        src:(notes.match(/https?:\/\/[^\s)]+/)||[])[0],srcName:/ואדי זרקא/.test(notes)?'מפת מעיינות ואדי זרקא של גבעת אור בנימין':'',
+        src:((notes.match(/https?:\/\/[^\s)]+/)||[])[0]||'').replace(/[.,;]+$/,''),srcName:/ואדי זרקא/.test(notes)?'מפת מעיינות ואדי זרקא של גבעת אור בנימין':'',
         hiddenRow:p.status!=='published',soon:p.type==='game'&&/בנייה/.test(JSON.stringify(p.facts||[])),video:p.video||'',panoUrl:(p.panoUrl||'').trim(),
         photos:(p.photos||[]).map(x=>/^https?:/.test(x)?x:'img/'+x.replace(/^img\//,''))});
     }

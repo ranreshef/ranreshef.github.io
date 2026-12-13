@@ -110,13 +110,15 @@ code{direction:ltr;unicode-bidi:embed;background:var(--line);padding:1px 6px;bor
 {
 /* ===== הגדרות ===== */
 const OWNER='ranreshef',REPO='ranreshef.github.io',BRANCH='main';
-const FILES={places:'data/places.json',sugg:'data/suggestions.json',site:'data/site.json'};
+/* המאגר הפרטי: כל המקומות (גם טיוטות, הצעות והערות פנימיות). באתר הציבורי נשמרים רק המקומות המפורסמים, בלי ההערות. */
+const PRIV='al-haderech-drafts';
+const FILES={places:PRIV+':data/places.json',sugg:PRIV+':data/suggestions.json',site:REPO+':data/site.json',pub:REPO+':data/places.json'};
 const TYPES={trail:'מסלול',water:'מים',overlook:'תצפית',fire:'פרגולה',coffee:'עגלת קפה',game:'משחק',farm:'חווה שווה ביקור'};
 const ICON={trail:'🥾',water:'💧',overlook:'🔭',fire:'🔥',coffee:'☕',game:'🧩',farm:'🌾'};
 const STATUS={published:'מפורסם באתר',draft:'טיוטה',suggestion:'הצעה של Claude',archived:'בארכיון'};
 const TABS=[['published','באתר'],['draft','טיוטות'],['suggestion','הצעות של Claude'],['updates','עדכונים מוצעים'],['archived','ארכיון'],['design','עיצוב'],['connect','חיבור ושמירה']];
 const COLORS=[['olive','צבע ראשי (זית)'],['ochre','צבע הדגשה (אוכרה)'],['water','כחול מים'],['clay','אדום חימר'],['bg','רקע הדף'],['paper','רקע כרטיסים'],['hero','רקע פס הכותרת']];
-const WORK='otd-studio-work',TOKEN='otd-gh-token';
+const WORK='otd-studio-work2',OLDWORK='otd-studio-work',TOKEN='otd-gh-token';
 
 /* ===== מצב ===== */
 let S={places:[],sugg:{version:1,items:[]},site:{}};let BASE={};let SHA={};
@@ -126,51 +128,64 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&
 const tok=()=>localStorage.getItem(TOKEN)||'';
 function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),ms)}
 const clone=o=>JSON.parse(JSON.stringify(o));
-const ser={places:()=>JSON.stringify({version:1,updated:new Date().toISOString().slice(0,10),places:S.places},null,1),sugg:()=>JSON.stringify(S.sugg,null,1),site:()=>JSON.stringify(S.site,null,1)};
-function changed(){const c=[];if(JSON.stringify(S.places)!==JSON.stringify(BASE.places))c.push('places');if(JSON.stringify(S.sugg)!==JSON.stringify(BASE.sugg))c.push('sugg');if(JSON.stringify(S.site)!==JSON.stringify(BASE.site))c.push('site');return c}
+/* מה שמותר לצאת לאתר הציבורי: רק מפורסם, ומההערות רק קישור המקור */
+function pubPlace(p){const {origin,...q}=p;const n=p.notes||'';q.notes=[((n.match(/https?:\/\/[^\s)]+/)||[])[0]||'').replace(/[.,;]+$/,''),/ואדי זרקא/.test(n)?'ואדי זרקא':''].filter(Boolean).join(' ');return q}
+const pubList=()=>S.places.filter(p=>p.status==='published').map(pubPlace);
+const ser={places:()=>JSON.stringify({version:1,updated:new Date().toISOString().slice(0,10),places:S.places},null,1),sugg:()=>JSON.stringify(S.sugg,null,1),site:()=>JSON.stringify(S.site,null,1),pub:()=>JSON.stringify({version:1,updated:new Date().toISOString().slice(0,10),places:pubList()},null,1)};
+function changed(){const c=[];if(JSON.stringify(S.places)!==JSON.stringify(BASE.places))c.push('places');if(JSON.stringify(S.sugg)!==JSON.stringify(BASE.sugg))c.push('sugg');if(JSON.stringify(S.site)!==JSON.stringify(BASE.site))c.push('site');if(BASE.pub&&JSON.stringify(pubList())!==JSON.stringify(BASE.pub))c.push('pub');return c}
 function touch(){
   localStorage.setItem(WORK,JSON.stringify({S,BASE,SHA,at:Date.now()}));
   localStorage.setItem('otd-draft-places',JSON.stringify({places:S.places}));
   localStorage.setItem('otd-draft-site',JSON.stringify(S.site));
   const c=changed(),el=$('#dirty');
-  if(c.length){const n=countDiff();el.textContent=`⚠️ ${n} שינויים שעוד לא פורסמו`;el.className=''}else{el.textContent='✓ הכול שמור ומפורסם';el.className='clean'}
+  if(c.length){const n=countDiff();el.textContent=`⚠️ ${n} שינויים שעוד לא נשמרו`;el.className=''}else{el.textContent='✓ הכול שמור ומפורסם';el.className='clean'}
   renderTabs();
 }
 function countDiff(){let n=0;const b=new Map((BASE.places||[]).map(p=>[p.id,JSON.stringify(p)]));const cur=new Set();
   for(const p of S.places){cur.add(p.id);if(b.get(p.id)!==JSON.stringify(p))n++}for(const id of b.keys())if(!cur.has(id))n++;
-  if(JSON.stringify(S.sugg)!==JSON.stringify(BASE.sugg))n++;if(JSON.stringify(S.site)!==JSON.stringify(BASE.site))n++;return n}
+  if(JSON.stringify(S.sugg)!==JSON.stringify(BASE.sugg))n++;if(JSON.stringify(S.site)!==JSON.stringify(BASE.site))n++;return n||1}
 
 /* ===== GitHub ===== */
 const b64e=str=>{const by=new TextEncoder().encode(str);let s='';for(let i=0;i<by.length;i+=0x8000)s+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(s)};
 const b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
-async function gh(path,opt={}){
-  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/${path}`,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok(),...(opt.body?{'Content-Type':'application/json'}:{})}});
-  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;try{e.msg=(await r.json()).message}catch(_){}throw e}
+const url=(f,q='')=>{const i=f.indexOf(':');return [f.slice(0,i),'/contents/'+f.slice(i+1)+q]};
+async function gh([repo,path],opt={}){
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${repo}${path}`,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok(),...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;try{e.msg=(await r.json()).message}catch(_){}if(r.status===404&&repo===PRIV)e.msg='למפתח אין גישה למאגר הטיוטות '+PRIV;throw e}
   return r.status===204?null:r.json();
 }
 async function readFile(path){
-  if(tok()){const j=await gh(`contents/${path}?ref=${BRANCH}&t=${Date.now()}`);SHA[path]=j.sha;return JSON.parse(b64d(j.content))}
-  const r=await fetch(path+'?t='+Date.now());if(!r.ok)throw new Error('לא נמצא '+path);return r.json();
+  const j=await gh(url(path,`?ref=${BRANCH}&t=${Date.now()}`));SHA[path]=j.sha;return JSON.parse(b64d(j.content));
 }
 async function putFile(path,content,msg,isB64){
   const body={message:msg,content:isB64?content:b64e(content),branch:BRANCH};if(SHA[path])body.sha=SHA[path];
-  const j=await gh(`contents/${path}`,{method:'PUT',body:JSON.stringify(body)});SHA[path]=j.content.sha;return j;
+  const j=await gh(url(path),{method:'PUT',body:JSON.stringify(body)});SHA[path]=j.content.sha;return j;
 }
 
 /* ===== טעינה ===== */
 async function load(fromServer){
+  if(!tok()){tab='connect';renderTabs();renderConnect();$('#dirty').textContent='לא מחובר';return}
   const w=!fromServer&&JSON.parse(localStorage.getItem(WORK)||'null');
   if(w&&w.S&&w.BASE){S=w.S;BASE=w.BASE;SHA=w.SHA||{};touch();render();if(changed().length)toast('המשכתי מהשינויים שעוד לא פורסמו');return}
   try{
-    const [p,s,site]=await Promise.all([readFile(FILES.places),readFile(FILES.sugg),readFile(FILES.site)]);
-    S={places:p.places||[],sugg:s,site};BASE=clone(S);touch();render();
-  }catch(e){$('#main').innerHTML=`<div class="note bad">לא הצלחתי לטעון את הנתונים (${esc(e.msg||e.message)}). אם הוגדר מפתח, כדאי לבדוק אותו בלשונית "חיבור ושמירה".</div>`;tab='connect';renderTabs();renderConnect()}
+    const [p,s,site,pub]=await Promise.all([readFile(FILES.places),readFile(FILES.sugg),readFile(FILES.site),readFile(FILES.pub)]);
+    S={places:p.places||[],sugg:s,site};BASE=clone(S);BASE.pub=pub.places||[];const n=adoptOld();touch();render();if(n)toast(`הבאתי ${n} שינויים שלא נשמרו מהגרסה הקודמת של הדף`,6000);
+  }catch(e){$('#main').innerHTML=`<div class="note bad">לא הצלחתי לטעון את הנתונים (${esc(e.msg||e.message)}). אם הוגדר מפתח, כדאי לבדוק אותו בלשונית "חיבור ושמירה".</div>`;tab='connect';renderTabs();renderConnect();$('#dirty').textContent='לא מחובר';$('#cMsg').textContent='✕ לא הצלחתי לטעון את הנתונים: '+(e.msg||e.message)}
+}
+
+/* שינויים שנשארו בדפדפן מלפני ההפרדה למאגר פרטי: מביאים אותם פעם אחת, ושומרים את המקור בצד */
+function adoptOld(){
+  let o=null;try{o=JSON.parse(localStorage.getItem(OLDWORK)||'null')}catch(_){}
+  if(!o||!o.S||!o.BASE)return 0;let n=0;const J=JSON.stringify;const b=new Map((o.BASE.places||[]).map(p=>[p.id,J(p)]));
+  for(const p of o.S.places||[]){if(b.get(p.id)===J(p))continue;const i=S.places.findIndex(x=>x.id===p.id);if(i<0)S.places.unshift(p);else S.places[i]=p;n++}
+  if(J(o.S.sugg)!==J(o.BASE.sugg)){S.sugg=o.S.sugg;n++}if(J(o.S.site)!==J(o.BASE.site)){S.site=o.S.site;n++}
+  localStorage.setItem(OLDWORK+'-backup',J(o));localStorage.removeItem(OLDWORK);return n;
 }
 
 /* ===== לשוניות ===== */
 function counts(){const c={published:0,draft:0,suggestion:0,archived:0};S.places.forEach(p=>c[p.status]=(c[p.status]||0)+1);c.updates=(S.sugg.items||[]).filter(x=>x.status==='pending').length;return c}
 function renderTabs(){const c=counts();$('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${l}${c[k]!=null?`<span class="n">${c[k]}</span>`:''}</button>`).join('')}
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderTabs();render()};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!BASE.places){tab='connect';renderTabs();renderConnect();toast('קודם צריך להתחבר, והטיוטות ייטענו',4000);return}tab=b.dataset.t;renderTabs();render()};
 function render(){if(['published','draft','suggestion','archived'].includes(tab))renderList();else if(tab==='updates')renderUpdates();else if(tab==='design')renderDesign();else renderConnect()}
 
 /* ===== רשימת מקומות ===== */
@@ -219,7 +234,7 @@ $('#main').addEventListener('change',e=>{
 
 /* ===== עריכת מקום ===== */
 function slug(s){const t=String(s).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return t||'place-'+Date.now().toString(36)}
-$('#btnNew').onclick=()=>openEdit({id:'',status:'draft',name:'',type:'water',region:'',local:false,lat:null,lon:null,short:'',text:'',facts:[],amen:[],see:[],notes:'',video:'',photos:[],panoUrl:''},true);
+$('#btnNew').onclick=()=>!BASE.places?toast('קודם צריך להתחבר (לשונית "חיבור ושמירה")',4000):openEdit({id:'',status:'draft',name:'',type:'water',region:'',local:false,lat:null,lon:null,short:'',text:'',facts:[],amen:[],see:[],notes:'',video:'',photos:[],panoUrl:''},true);
 function openEdit(p,isNew){
   editing={orig:p,isNew,d:clone(p)};const d=editing.d;
   const regions=[...new Set(S.places.map(x=>x.region).filter(Boolean))];
@@ -241,12 +256,12 @@ function openEdit(p,isNew){
     <div class="full"><b>פרטים</b> <span class="muted">(למשל: משך – שעתיים)</span><div class="facts" id="eFacts"></div><button type="button" id="eAddFact" style="margin-top:6px">＋ פרט</button></div>
     <label class="f">מה יש במקום <small>(מופרד בפסיקים)</small><input name="amen" value="${esc((d.amen||[]).join(', '))}"></label>
     <label class="f">מה רואים מכאן <small>(לתצפיות, מופרד בפסיקים)</small><input name="see" value="${esc((d.see||[]).join(', '))}"></label>
-    <div class="full"><b>תמונות</b> <span class="muted">הראשונה היא תמונת השער. לפני העלאה לטשטש פנים. התמונות מוקטנות אוטומטית ל-900 פיקסל.</span>
+    <div class="full"><b>תמונות</b> <span class="muted">הראשונה היא תמונת השער. לפני העלאה לטשטש פנים. התמונות מוקטנות אוטומטית ל-900 פיקסל. <b>שימו לב: תמונה עולה מיד לאתר הציבורי, גם אם המקום עדיין טיוטה.</b></span>
       <div class="photos" id="ePhotos"></div>
       <div class="ll"><input type="file" id="eFile" accept="image/*" multiple style="flex:2 1 220px"><input id="eUrl" placeholder="או שם קובץ קיים / קישור לתמונה"><button type="button" id="eAddUrl">הוסף</button></div></div>
     <label class="f">סרטון <small>(קישור לאינסטגרם או יוטיוב)</small><input name="video" value="${esc(d.video)}" dir="ltr"></label>
     <label class="f">פנורמה <small>(נתיב לדף הפנורמה)</small><input name="panoUrl" value="${esc(d.panoUrl)}" dir="ltr"></label>
-    <label class="f full">הערות פנימיות <small>(לא מוצג באתר. קישור ראשון כאן מופיע כ"מקור")</small><textarea name="notes" style="min-height:60px">${esc(d.notes)}</textarea></label>
+    <label class="f full">הערות פנימיות <small>(נשמר רק במאגר הפרטי. קישור ראשון כאן מופיע באתר כ"מקור")</small><textarea name="notes" style="min-height:60px">${esc(d.notes)}</textarea></label>
   </div>`;
   renderFacts();renderPhotos();$('#dlg').showModal();
   setTimeout(()=>{if(emap){emap.remove();emap=null}
@@ -304,8 +319,8 @@ async function uploadPhotos(e){
       const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
       const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.7));const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(blob)});
       let n=1,name;do{name=`${base}-${n}.jpg`;n++}while(d.photos.includes(name)||S.places.some(p=>(p.photos||[]).includes(name)));
-      delete SHA['img/'+name];
-      await putFile('img/'+name,b64,`תמונה: ${d.name||base}`,true);
+      delete SHA[REPO+':img/'+name];
+      await putFile(REPO+':img/'+name,b64,`תמונה: ${d.name||base}`,true);
       d.photos.push(name);renderPhotos();toast('התמונה עלתה ✓');
     }catch(err){toast('העלאה נכשלה: '+(err.msg||err.message),5000)}
   }
@@ -358,39 +373,40 @@ function renderConnect(){
    <p>כדי שהכפתור "שמירה ופרסום" יעבוד, הדף צריך מפתח גישה של GitHub. עושים את זה פעם אחת בכל מחשב או טלפון. המפתח נשמר רק בדפדפן הזה ולא נשלח לשום מקום חוץ מ-GitHub.</p>
    <ol class="steps"><li>נכנסים ל<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">דף יצירת מפתח ב-GitHub</a>.</li>
    <li>שם: <code>על הדרך - ניהול</code>. תוקף: שנה.</li>
-   <li>Repository access: בוחרים <b>Only select repositories</b> ואת <code>ranreshef.github.io</code> בלבד.</li>
+   <li>Repository access: בוחרים <b>Only select repositories</b>, ומסמנים את שני המאגרים: <code>ranreshef.github.io</code> וגם <code>${PRIV}</code>.</li>
    <li>Permissions: <b>Contents</b> = <b>Read and write</b>.</li>
    <li>לוחצים Generate, מעתיקים את המפתח ומדביקים כאן.</li></ol>
    <input id="cTok" type="password" placeholder="github_pat_…" dir="ltr" value="">
    <div class="bar"><button type="button" class="pri" id="cSave">שמירה ובדיקה</button>${has?'<button type="button" class="warn" id="cDel">ניתוק מהדפדפן הזה</button>':''}</div>
    <p class="muted" id="cMsg"></p></div>
    <div class="card"><h3>איך זה עובד</h3>
-   <ul><li>כל הנתונים של האתר שמורים בקובץ אחד באתר עצמו (במקום הגיליון).</li>
+   <ul><li>כל המקומות, הטיוטות, ההצעות וההערות שמורים במאגר פרטי ב-GitHub, שרק אתה רואה. לאתר עולים רק המקומות שסימנת "מפורסם", בלי ההערות.</li>
    <li>עריכה וסימון "מפורסם" נשמרים קודם אצלך בדפדפן. אפשר לראות הכול ב"תצוגה מקדימה" לפני שזה עולה.</li>
    <li>"שמירה ופרסום" מעלה את השינויים. האתר מתעדכן תוך דקה-שתיים.</li>
    <li>שום דבר לא נמחק: הורדה מהאתר מחזירה לטיוטות, ו"🗄" מעביר לארכיון.</li>
    <li>כל שמירה נרשמת בהיסטוריה של GitHub, כך שאפשר לחזור לכל גרסה קודמת.</li></ul>
    <div class="bar"><button type="button" id="cReload" class="warn">ביטול השינויים שלא פורסמו וטעינה מחדש מהאתר</button></div></div></div>`;
   $('#cSave').onclick=async()=>{const v=$('#cTok').value.trim();if(v)localStorage.setItem(TOKEN,v);$('#cMsg').textContent='בודק…';
-    try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw Object.assign(new Error(),{msg:'למפתח אין הרשאת כתיבה'});$('#cMsg').textContent='✓ המפתח עובד. אפשר לשמור ולפרסם.';
-      for(const f of Object.values(FILES)){try{const j=await gh(`contents/${f}?ref=${BRANCH}`);SHA[f]=j.sha}catch(_){}}touch();renderConnect();toast('✓ המפתח עובד. אפשר לשמור ולפרסם.',4000)}
+    try{for(const repo of [REPO,PRIV]){const r=await gh([repo,'']);if(!r.permissions||!r.permissions.push)throw Object.assign(new Error(),{msg:'למפתח אין הרשאת כתיבה ל-'+repo})}
+      if(!BASE.places){tab='draft';await load()}else{touch();renderConnect()}if(BASE.places)toast('✓ המפתח עובד. אפשר לשמור ולפרסם.',4000)}
     catch(e){$('#cMsg').textContent='✕ '+(e.msg||e.message||'המפתח לא עובד')}};
   if(has)$('#cDel').onclick=()=>{localStorage.removeItem(TOKEN);renderConnect()};
-  $('#cReload').onclick=()=>{if(changed().length&&!confirmBox())return;localStorage.removeItem(WORK);load(true)};
+  $('#cReload').onclick=()=>{if(BASE.places&&changed().length&&!confirmBox())return;localStorage.removeItem(WORK);load(true)};
 }
 function confirmBox(){return window.confirm('לבטל את כל השינויים שעוד לא פורסמו?')}
 
 /* ===== שמירה ופרסום ===== */
-$('#btnPreview').onclick=()=>{touch();open('index.html?preview','_blank')};
+$('#btnPreview').onclick=()=>{if(BASE.places)touch();open('index.html?preview','_blank')};
 $('#btnSave').onclick=async()=>{
-  const c=changed();if(!c.length){toast('אין שינויים לפרסום');return}
+  if(!BASE.places&&tok()){toast('הנתונים עוד לא נטענו');return}
+  const c=BASE.places?changed():[];if(!c.length&&tok()){toast('אין שינויים לשמירה');return}
   if(!tok()){tab='connect';renderTabs();renderConnect();toast('צריך להתחבר פעם אחת כדי לשמור',4000);return}
   const btn=$('#btnSave');btn.disabled=true;btn.textContent='שומר…';
   try{
     for(const k of c){
-      if(!SHA[FILES[k]]){try{const j=await gh(`contents/${FILES[k]}?ref=${BRANCH}`);SHA[FILES[k]]=j.sha}catch(_){}}
-      await putFile(FILES[k],ser[k](),'עדכון מדף הניהול: '+({places:'מקומות',sugg:'הצעות',site:'עיצוב'}[k]));
-      BASE[k]=clone(S[k]);
+      if(!SHA[FILES[k]]){const j=await gh(url(FILES[k],`?ref=${BRANCH}`));SHA[FILES[k]]=j.sha}
+      await putFile(FILES[k],ser[k](),'עדכון מדף הניהול: '+({places:'מקומות',sugg:'הצעות',site:'עיצוב',pub:'מקומות מפורסמים'}[k]));
+      BASE[k]=clone(k==='pub'?pubList():S[k]);
     }
     touch();toast('✓ נשמר. האתר יתעדכן תוך דקה-שתיים',5000);
   }catch(e){
@@ -400,7 +416,7 @@ $('#btnSave').onclick=async()=>{
     else toast('השמירה נכשלה: '+(e.msg||e.message),6000);
   }finally{btn.disabled=false;btn.textContent='💾 שמירה ופרסום'}
 };
-addEventListener('beforeunload',e=>{if(changed().length){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(BASE.places&&changed().length){e.preventDefault();e.returnValue=''}});
 
 renderTabs();load();
 }

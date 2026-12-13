@@ -82,10 +82,14 @@ a.main{border-color:var(--olive);border-width:2px}
 <script>
 {
   const el=document.getElementById('status');
-  Promise.all([fetch('data/places.json?t='+Date.now()).then(r=>r.json()),fetch('data/suggestions.json?t='+Date.now()).then(r=>r.json())])
+  /* הטיוטות וההצעות במאגר פרטי: קוראים אותן עם המפתח שנשמר בדפדפן מדף "ניהול האתר" */
+  const tok=localStorage.getItem('otd-gh-token');
+  const priv=f=>fetch('https://api.github.com/repos/ranreshef/al-haderech-drafts/contents/data/'+f+'?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+tok}}).then(r=>{if(!r.ok)throw 0;return r.json()});
+  if(!tok)fetch('data/places.json?t='+Date.now()).then(r=>r.json()).then(p=>{el.innerHTML=`<div>✅ ${p.places.length} מקומות באתר</div><div>🔒 הטיוטות וההצעות פרטיות. כדי לראות אותן כאן, מתחברים פעם אחת בדף "ניהול האתר"</div>`}).catch(()=>{el.innerHTML='<div>⚠️ לא הצלחתי לקרוא את נתוני האתר</div>'});
+  else Promise.all([priv('places.json'),priv('suggestions.json')])
    .then(([p,s])=>{const c=k=>p.places.filter(x=>x.status===k).length;const u=(s.items||[]).filter(x=>x.status==='pending').length;
      el.innerHTML=`<div>✅ ${c('published')} מקומות באתר</div><div>📝 ${c('draft')} טיוטות</div><div>💡 ${c('suggestion')+u} הצעות מחכות לאישור</div>`})
-   .catch(()=>{el.innerHTML='<div>⚠️ לא הצלחתי לקרוא את נתוני האתר</div>'});
+   .catch(()=>{el.innerHTML='<div>⚠️ לא הצלחתי לקרוא את הטיוטות. כדאי לבדוק את המפתח בדף "ניהול האתר"</div>'});
 }
 </script>
 </body>
