@@ -526,6 +526,7 @@ loadPlaces();
   ${arr.length?`<li class="days"><span>גשם בשבוע האחרון</span><div class="dl">${days}</div></li>`:''}</ul>`;
 }catch(_){el.innerHTML=''}})();
 /* ===== מצב מים: רשימת הגבים הקהילתית ===== */
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 (async()=>{
   const box=document.getElementById('wbox'),tabs=document.getElementById('wtabs');
   try{
