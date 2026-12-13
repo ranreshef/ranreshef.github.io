@@ -489,6 +489,13 @@ async function loadSite(){
   }catch(_){}
 }
 loadSite();
+/* בתצוגה המקדימה בלבד: תמונה של טיוטה נמצאת במאגר הפרטי, ונקראת עם המפתח השמור בדפדפן הזה */
+if(PREV)document.addEventListener('error',async e=>{
+  const i=e.target;let t='';try{t=localStorage.getItem('otd-gh-token')||''}catch(_){}
+  const m=i.tagName==='IMG'&&!i.dataset.prv&&(i.getAttribute('src')||'').match(/^img\/([^/]+)$/);if(!m||!t)return;i.dataset.prv='1';
+  try{const r=await fetch('https://api.github.com/repos/ranreshef/al-haderech-drafts/contents/img/'+encodeURIComponent(m[1]),{headers:{'Accept':'application/vnd.github.raw+json','Authorization':'Bearer '+t}});
+    if(!r.ok)return;const u=URL.createObjectURL(await r.blob());i.src=u;const a=i.closest('a');if(a&&a.getAttribute('href')===m[0])a.href=u}catch(_){}
+},true);
 async function loadPlaces(){
   try{
     const d=draft('otd-draft-places')||await getJSON('data/places.json');

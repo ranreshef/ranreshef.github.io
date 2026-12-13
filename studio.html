@@ -31,7 +31,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #dirty{font-weight:700;color:var(--clay)}
 #dirty.clean{color:var(--ok)}
 .tabs{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
-.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;white-space:nowrap;padding:10px 12px}
+.tabs button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;white-space:nowrap;padding:10px 12px}
 .tabs button[aria-selected=true]{border-bottom-color:var(--ochre);color:var(--olive)}
 .tabs .n{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--line);font-size:13px;margin-inline-start:4px}
 main{max-width:1200px;margin:0 auto;padding:16px}
@@ -195,7 +195,49 @@ const INTRO={
   suggestion:'מקומות ש-Claude הציע להוסיף (ממקורות כמו נלך). שום דבר מכאן לא עולה לאתר בלי שתסמן "מפורסם" ותלחץ "שמירה ופרסום".',
   archived:'מקומות שהוצאו מהעבודה. לא נמחקים ואפשר להחזיר אותם בכל רגע.'};
 function warns(p){const w=[];if(p.lat==null||p.lon==null)w.push(['red','חסר מיקום']);if(!p.short)w.push(['red','חסר תקציר']);if(!p.text)w.push(['','אין הסבר']);if(!(p.photos||[]).length)w.push(['','אין תמונות']);return w}
-function photoUrl(x){return /^https?:/.test(x)?x:'img/'+String(x).replace(/^img\//,'')}
+/* ===== תמונות: תמונה של טיוטה נשמרת במאגר הפרטי, ועולה לאתר רק כשהמקום מתפרסם ===== */
+const PEND='otd-photo-cleanup',PIMG={};let IMGS=null;
+const isUrl=x=>/^https?:/.test(x),pname=x=>String(x).replace(/^img\//,'');
+const photoNames=list=>new Set((list||[]).flatMap(p=>p.photos||[]).filter(x=>x&&!isUrl(x)).map(pname));
+function listImgs(fresh){
+  if(IMGS&&!fresh)return IMGS;
+  const one=async repo=>{try{return Object.fromEntries((await gh([repo,`/contents/img?ref=${BRANCH}&t=${Date.now()}`])).filter(x=>x.type==='file').map(x=>[x.name,x.sha]))}catch(e){if(e.status===404)return {};throw e}};
+  const r=Promise.all([one(REPO),one(PRIV)]).then(([pub,prv])=>({pub,prv}));IMGS=r;r.catch(()=>{if(IMGS===r)IMGS=null});return r;
+}
+async function photoBlob(repo,n){
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${repo}/contents/img/${encodeURIComponent(n)}?ref=${BRANCH}`,{headers:{'Accept':'application/vnd.github.raw+json','Authorization':'Bearer '+tok()}});
+  if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{status:r.status,msg:'לא הצלחתי לקרוא את התמונה '+n});
+  return new Blob([await r.arrayBuffer()],{type:/\.png$/i.test(n)?'image/png':/\.webp$/i.test(n)?'image/webp':'image/jpeg'});
+}
+const blob64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
+async function photoSrc(x){
+  if(isUrl(x))return x;const n=pname(x);if(PIMG[n])return PIMG[n];
+  try{if(tok()&&(await listImgs()).prv[n])return PIMG[n]=URL.createObjectURL(await photoBlob(PRIV,n))}catch(_){}
+  return 'img/'+n;
+}
+const phObs=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const el=e.target;phObs.unobserve(el);const u=await photoSrc(el.dataset.ph);if(el.tagName==='IMG')el.src=u;else el.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`}),{rootMargin:'300px'});
+const fillPhotos=()=>document.querySelectorAll('[data-ph]').forEach(el=>phObs.observe(el));
+async function copyPhoto(from,to,n,L){
+  const b64=await blob64(await photoBlob(from,n));const k=to===REPO?'pub':'prv';
+  const path=to+':img/'+n;delete SHA[path];if(L[k][n])SHA[path]=L[k][n];
+  const j=await putFile(path,b64,(to===REPO?'תמונה של מקום שפורסם: ':'תמונה של טיוטה: ')+n,true);L[k][n]=j.content.sha;delete SHA[path];
+}
+/* לפני עדכון הרשימה הציבורית: מעלים לאתר את התמונות של מה שמתפרסם. מחזיר תמונות שלא נמצאו בשום מאגר */
+async function publishPhotos(L){
+  const miss=[];for(const n of photoNames(S.places.filter(p=>p.status==='published'))){if(L.pub[n])continue;if(!L.prv[n]){miss.push(n);continue}await copyPhoto(PRIV,REPO,n,L)}return miss;
+}
+const pend=()=>{try{return JSON.parse(localStorage.getItem(PEND)||'[]')}catch(_){return []}};
+/* אחרי עדכון הרשימה הציבורית: תמונות שכבר לא מופיעות באתר עוברות למאגר הפרטי, ורק אחר כך יורדות מהציבורי */
+async function retirePhotos(L){
+  const live=photoNames(S.places.filter(p=>p.status==='published'));
+  for(const n of pend()){
+    if(!live.has(n)&&L.pub[n]&&!/^(logo|favicon)/.test(n)){
+      if(!L.prv[n])await copyPhoto(REPO,PRIV,n,L);
+      await gh([REPO,'/contents/img/'+encodeURIComponent(n)],{method:'DELETE',body:JSON.stringify({message:'תמונה שירדה מהאתר ונשמרה במאגר הפרטי: '+n,sha:L.pub[n],branch:BRANCH})});delete L.pub[n];
+    }
+    localStorage.setItem(PEND,JSON.stringify(pend().filter(x=>x!==n)));
+  }
+}
 function renderList(){
   const regions=[...new Set(S.places.map(p=>p.region).filter(Boolean))];
   const items=S.places.filter(p=>p.status===tab&&(!ft||p.type===ft)&&(!q||[p.name,p.region,p.short,p.id,p.notes].join(' ').includes(q)));
@@ -203,7 +245,7 @@ function renderList(){
   <div class="bar"><input id="q" type="search" placeholder="חיפוש לפי שם, אזור או מילה…" value="${esc(q)}"><select id="ft"><option value="">כל הסוגים</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${k===ft?'selected':''}>${l}</option>`).join('')}</select></div>
   <div class="list">${items.map(p=>{const th=(p.photos||[])[0];const w=warns(p);const pub=p.status==='published';
     return `<div class="row" data-id="${esc(p.id)}">
-      <div class="th" style="${th?`background-image:url('${esc(photoUrl(th))}')`:''}">${th?'':ICON[p.type]||'📍'}</div>
+      <div class="th" ${th?`data-ph="${esc(th)}"`:''}>${th?'':ICON[p.type]||'📍'}</div>
       <div><b>${esc(p.name||'(בלי שם)')}</b><div class="meta">${esc(TYPES[p.type]||p.type)} · ${esc(p.region||'בלי אזור')}${p.origin?` · מקור: ${esc(p.origin.source)}`:''}</div>
       <div class="flags">${w.map(([c,t])=>`<span class="flag ${c}">${t}</span>`).join('')}</div></div>
       <div class="acts">
@@ -214,7 +256,7 @@ function renderList(){
         ${tab==='archived'?`<button type="button" data-a="todraft">החזר לטיוטות</button>`:`<button type="button" data-a="arch" title="העברה לארכיון (לא מוחק)">🗄</button>`}
       </div></div>`}).join('')||'<p class="muted">אין כאן מקומות.</p>'}</div>`;
   $('#q').oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;renderList();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)};
-  $('#ft').onchange=e=>{ft=e.target.value;renderList()};
+  $('#ft').onchange=e=>{ft=e.target.value;renderList()};fillPhotos();
 }
 $('#main').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const row=b.closest('.row');if(!row)return;
@@ -256,7 +298,7 @@ function openEdit(p,isNew){
     <div class="full"><b>פרטים</b> <span class="muted">(למשל: משך – שעתיים)</span><div class="facts" id="eFacts"></div><button type="button" id="eAddFact" style="margin-top:6px">＋ פרט</button></div>
     <label class="f">מה יש במקום <small>(מופרד בפסיקים)</small><input name="amen" value="${esc((d.amen||[]).join(', '))}"></label>
     <label class="f">מה רואים מכאן <small>(לתצפיות, מופרד בפסיקים)</small><input name="see" value="${esc((d.see||[]).join(', '))}"></label>
-    <div class="full"><b>תמונות</b> <span class="muted">הראשונה היא תמונת השער. לפני העלאה לטשטש פנים. התמונות מוקטנות אוטומטית ל-900 פיקסל. <b>שימו לב: תמונה עולה מיד לאתר הציבורי, גם אם המקום עדיין טיוטה.</b></span>
+    <div class="full"><b>תמונות</b> <span class="muted">הראשונה היא תמונת השער. לפני העלאה לטשטש פנים. התמונות מוקטנות אוטומטית ל-900 פיקסל. <b>התמונה נשמרת במאגר הפרטי, ועולה לאתר רק כשהמקום מפורסם ולוחצים "שמירה ופרסום".</b></span>
       <div class="photos" id="ePhotos"></div>
       <div class="ll"><input type="file" id="eFile" accept="image/*" multiple style="flex:2 1 220px"><input id="eUrl" placeholder="או שם קובץ קיים / קישור לתמונה"><button type="button" id="eAddUrl">הוסף</button></div></div>
     <label class="f">סרטון <small>(קישור לאינסטגרם או יוטיוב)</small><input name="video" value="${esc(d.video)}" dir="ltr"></label>
@@ -289,7 +331,7 @@ function openEdit(p,isNew){
 function renderFacts(){const d=editing.d;$('#eFacts').innerHTML=(d.facts||[]).map(([k,v],i)=>`<div class="fr"><input data-fk="${i}" value="${esc(k)}" placeholder="נושא"><input data-fv="${i}" value="${esc(v)}" placeholder="פרט"><button type="button" data-fx="${i}" title="הסרה">✕</button></div>`).join('');
   $('#eFacts').onclick=e=>{const x=e.target.closest('[data-fx]');if(!x)return;readFacts();d.facts.splice(+x.dataset.fx,1);renderFacts()}}
 function readFacts(){const d=editing.d;d.facts=[...document.querySelectorAll('#eFacts .fr')].map(r=>[r.children[0].value.trim(),r.children[1].value.trim()])}
-function renderPhotos(){const d=editing.d;$('#ePhotos').innerHTML=(d.photos||[]).map((x,i)=>`<div class="ph">${i===0?'<span class="cov">שער</span>':''}<img src="${esc(photoUrl(x))}" alt=""><div class="pa">${i?`<button type="button" data-pc="${i}" title="לתמונת שער">⭐</button>`:''}<button type="button" data-pl="${i}" title="הזזה שמאלה">◀</button><button type="button" data-px="${i}" title="הורדה מהרשימה (הקובץ נשאר)">✕</button></div></div>`).join('')||'<span class="muted">אין תמונות עדיין</span>';
+function renderPhotos(){const d=editing.d;$('#ePhotos').innerHTML=(d.photos||[]).map((x,i)=>`<div class="ph">${i===0?'<span class="cov">שער</span>':''}<img data-ph="${esc(x)}" alt=""><div class="pa">${i?`<button type="button" data-pc="${i}" title="לתמונת שער">⭐</button>`:''}<button type="button" data-pl="${i}" title="הזזה שמאלה">◀</button><button type="button" data-px="${i}" title="הורדה מהרשימה (הקובץ נשאר במאגר הפרטי)">✕</button></div></div>`).join('')||'<span class="muted">אין תמונות עדיין</span>';fillPhotos();
   $('#ePhotos').onclick=e=>{const b=e.target.closest('button');if(!b)return;const P=d.photos;
     if(b.dataset.pc){const [x]=P.splice(+b.dataset.pc,1);P.unshift(x)}
     else if(b.dataset.pl){const i=+b.dataset.pl;if(i<P.length-1)[P[i],P[i+1]]=[P[i+1],P[i]]}
@@ -311,16 +353,16 @@ function saveEdit(keepOpen){
 async function uploadPhotos(e){
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
   if(!tok()){toast('להעלאת תמונות צריך קודם חיבור (לשונית "חיבור ושמירה")',4000);return}
-  const d=editing.d;const base=(d.id||slug(d.name)||'place').replace(/[^a-z0-9-]/gi,'')||'place';
+  const d=editing.d;let L;try{L=await listImgs(true)}catch(err){toast('העלאה נכשלה: '+(err.msg||err.message),5000);return}const base=(d.id||slug(d.name)||'place').replace(/[^a-z0-9-]/gi,'')||'place';
   for(const file of files){
     try{
       toast('מעלה '+file.name+'…',20000);
       const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const sc=Math.min(1,900/Math.max(bmp.width,bmp.height));
       const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
       const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.7));const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(blob)});
-      let n=1,name;do{name=`${base}-${n}.jpg`;n++}while(d.photos.includes(name)||S.places.some(p=>(p.photos||[]).includes(name)));
-      delete SHA[REPO+':img/'+name];
-      await putFile(REPO+':img/'+name,b64,`תמונה: ${d.name||base}`,true);
+      let n=1,name;do{name=`${base}-${n}.jpg`;n++}while(L.prv[name]||L.pub[name]||d.photos.includes(name)||S.places.some(p=>(p.photos||[]).includes(name)));
+      const path=PRIV+':img/'+name;delete SHA[path];
+      const j=await putFile(path,b64,`תמונה: ${d.name||base}`,true);L.prv[name]=j.content.sha;delete SHA[path];PIMG[name]=URL.createObjectURL(blob);
       d.photos.push(name);renderPhotos();toast('התמונה עלתה ✓');
     }catch(err){toast('העלאה נכשלה: '+(err.msg||err.message),5000)}
   }
@@ -380,7 +422,7 @@ function renderConnect(){
    <div class="bar"><button type="button" class="pri" id="cSave">שמירה ובדיקה</button>${has?'<button type="button" class="warn" id="cDel">ניתוק מהדפדפן הזה</button>':''}</div>
    <p class="muted" id="cMsg"></p></div>
    <div class="card"><h3>איך זה עובד</h3>
-   <ul><li>כל המקומות, הטיוטות, ההצעות וההערות שמורים במאגר פרטי ב-GitHub, שרק אתה רואה. לאתר עולים רק המקומות שסימנת "מפורסם", בלי ההערות.</li>
+   <ul><li>כל המקומות, הטיוטות, ההצעות וההערות שמורים במאגר פרטי ב-GitHub, שרק אתה רואה. לאתר עולים רק המקומות שסימנת "מפורסם", עם התמונות שלהם ובלי ההערות.</li>
    <li>עריכה וסימון "מפורסם" נשמרים קודם אצלך בדפדפן. אפשר לראות הכול ב"תצוגה מקדימה" לפני שזה עולה.</li>
    <li>"שמירה ופרסום" מעלה את השינויים. האתר מתעדכן תוך דקה-שתיים.</li>
    <li>שום דבר לא נמחק: הורדה מהאתר מחזירה לטיוטות, ו"🗄" מעביר לארכיון.</li>
@@ -402,13 +444,21 @@ $('#btnSave').onclick=async()=>{
   const c=BASE.places?changed():[];if(!c.length&&tok()){toast('אין שינויים לשמירה');return}
   if(!tok()){tab='connect';renderTabs();renderConnect();toast('צריך להתחבר פעם אחת כדי לשמור',4000);return}
   const btn=$('#btnSave');btn.disabled=true;btn.textContent='שומר…';
+  let miss=[],photoErr='';
   try{
+    const L=c.includes('pub')||pend().length?await listImgs(true):null;
     for(const k of c){
+      if(k==='pub'){
+        miss=await publishPhotos(L);
+        const now=photoNames(pubList()),gone=[...photoNames(BASE.pub),...photoNames(S.places.filter(p=>p.status!=='published'))].filter(n=>!now.has(n));
+        localStorage.setItem(PEND,JSON.stringify([...new Set([...pend(),...gone])].filter(n=>L.pub[n])));
+      }
       if(!SHA[FILES[k]]){const j=await gh(url(FILES[k],`?ref=${BRANCH}`));SHA[FILES[k]]=j.sha}
       await putFile(FILES[k],ser[k](),'עדכון מדף הניהול: '+({places:'מקומות',sugg:'הצעות',site:'עיצוב',pub:'מקומות מפורסמים'}[k]));
       BASE[k]=clone(k==='pub'?pubList():S[k]);
     }
-    touch();toast('✓ נשמר. האתר יתעדכן תוך דקה-שתיים',5000);
+    if(L&&pend().length)try{await retirePhotos(L)}catch(e){photoErr=e.msg||e.message}
+    touch();toast(photoErr?'✓ נשמר, אבל תמונה שירדה מהאתר עוד לא הוסרה מהמאגר הציבורי ('+photoErr+'). ינוסה שוב בשמירה הבאה.':miss.length?'✓ נשמר. תמונות שלא נמצאו: '+miss.join(', '):'✓ נשמר. האתר יתעדכן תוך דקה-שתיים',photoErr||miss.length?9000:5000);
   }catch(e){
     touch();
     if(e.status===409||e.status===422)toast('הקובץ השתנה במקום אחר. לשונית "חיבור ושמירה" ← טעינה מחדש, ואז לבצע שוב.',8000);
