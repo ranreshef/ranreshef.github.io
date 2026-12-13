@@ -36,10 +36,9 @@ a.main{border-color:var(--olive);border-width:2px}
   <h2>יום-יום</h2>
   <div class="grid">
     <a class="c main" href="./"><b>🗺️ האתר</b><span>ranreshef.github.io</span></a>
-    <a class="c main" href="https://docs.google.com/spreadsheets/d/1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo/edit#gid=0"><b>📋 הגיליון: מקומות</b><span>כל שורה היא מקום באתר</span></a>
-    <a class="c main" href="https://docs.google.com/spreadsheets/d/1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo/edit#gid=2"><b>✅ הצעות לעדכון</b><span>לסמן "כן" או "לא" בעמודה "לאשר?"</span></a>
-    <a class="c main" href="editor.html"><b>📍 עריכת מיקום</b><span>גוררים סיכה ומעתיקים מיקום</span></a>
-    <a class="c" href="https://docs.google.com/spreadsheets/d/1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo/edit#gid=1"><b>📖 איך מעדכנים</b><span>הסבר על כל עמודה בגיליון</span></a>
+    <a class="c main" href="studio.html"><b>✏️ ניהול האתר</b><span>עריכת מקומות, טיוטות, הצעות, פרסום ועיצוב</span></a>
+    <a class="c main" href="./?preview"><b>👁 תצוגה מקדימה</b><span>האתר כולל טיוטות</span></a>
+    <a class="c" href="https://docs.google.com/spreadsheets/d/1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo/edit#gid=0"><b>📋 הגיליון הישן (ארכיון)</b><span>כבר לא מחובר לאתר</span></a>
   </div>
 
   <h2>מקורות מידע</h2>
@@ -67,7 +66,7 @@ a.main{border-color:var(--olive);border-width:2px}
 
   <h2>הכללים שלנו</h2>
   <ul class="rules">
-    <li>כל שינוי באתר עובר דרכי: המשימות רק מציעות, ואני מאשר בלשונית "הצעות לעדכון".</li>
+    <li>כל שינוי באתר עובר דרכי: המשימות רק מציעות, ואני מאשר בדף "ניהול האתר".</li>
     <li>ממקורות אחרים לוקחים רק עובדות קצרות (יש מים, יבש, נקי, תאריך), במילים שלנו, עם קרדיט וקישור.</li>
     <li>לא מעתיקים טקסטים, תמונות, מפות או דירוגים.</li>
     <li>מקבוצות הוואטסאפ לוקחים רק מידע על המקום, בלי שמות של אנשים.</li>
@@ -83,11 +82,10 @@ a.main{border-color:var(--olive);border-width:2px}
 <script>
 {
   const el=document.getElementById('status');
-  fetch('https://docs.google.com/spreadsheets/d/1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('הצעות לעדכון')+'&t='+Date.now())
-   .then(r=>{if(!r.ok)throw 0;return r.text()})
-   .then(t=>{const rows=t.trim().split('\n').slice(1);const pend=rows.filter(r=>{const c=r.split('","');return c.length>8&&!c[7].replace(/"/g,'').trim()&&!c[8].replace(/"/g,'').trim()}).length;
-     el.innerHTML=`<div>✅ הגיליון משותף והאתר קורא אותו</div><div>⏳ ${pend} הצעות מחכות לאישור</div>`})
-   .catch(()=>{el.innerHTML='<div>⚠️ הגיליון עוד לא משותף, ולכן האתר לא מתעדכן ממנו. בדרייב: שיתוף ← "כל מי שיש לו את הקישור" ← צופה</div>'});
+  Promise.all([fetch('data/places.json?t='+Date.now()).then(r=>r.json()),fetch('data/suggestions.json?t='+Date.now()).then(r=>r.json())])
+   .then(([p,s])=>{const c=k=>p.places.filter(x=>x.status===k).length;const u=(s.items||[]).filter(x=>x.status==='pending').length;
+     el.innerHTML=`<div>✅ ${c('published')} מקומות באתר</div><div>📝 ${c('draft')} טיוטות</div><div>💡 ${c('suggestion')+u} הצעות מחכות לאישור</div>`})
+   .catch(()=>{el.innerHTML='<div>⚠️ לא הצלחתי לקרוא את נתוני האתר</div>'});
 }
 </script>
 </body>

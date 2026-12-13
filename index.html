@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>על הדרך</title>
+<link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap">
@@ -468,29 +469,46 @@ window.addEventListener('load',()=>{realMap();drawReal();
     if(!SL){try{const d=await (await fetch('springs.json')).json();SL=L.layerGroup(d.map(([n,la,lo])=>L.circleMarker([la,lo],{radius:4,color:'#3D7EA6',weight:1,fillColor:'#9cc9e0',fillOpacity:.9}).bindPopup(`<b>${esc(n)}</b><br>מעיין (OpenStreetMap)<br><a href="https://www.google.com/maps?q=${la},${lo}">ניווט ↗</a>`)))}catch(_){chk.checked=false;return}}
     SL.addTo(LM)}}
 });
-/* ===== טעינת המקומות מגיליון Google ===== */
-const SHEET='1hS4_WUBzZYwb5qNYrsJksbDKMCD1gbx0cJp5HlQKbgo';
-const TMAP={"מסלול":"trail","מים":"water","תצפית":"overlook","פרגולה":"fire","פרגולות":"fire","משחק":"game","עגלת קפה":"coffee","עגלות קפה":"coffee","קפה":"coffee","חווה":"farm","חוות":"farm","חוות שוות ביקור":"farm"};
-function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
-const list=v=>(v||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+/* ===== טעינת המקומות מקובץ הנתונים של האתר (data/places.json), שנערך מדף הניהול studio.html ===== */
 const PREV=/[?&]preview/.test(location.search);
-async function loadSheet(){
+const DARK={olive:'#A9B884',water:'#7FB3CB',ochre:'#E8B23E',clay:'#E08A62',bg:'#1B1D16',paper:'#24271D',ink:'#EEE7D6'};
+function draft(k){if(!PREV)return null;try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(_){return null}}
+async function getJSON(u){const r=await fetch(u+'?t='+Date.now());if(!r.ok)throw 0;return r.json()}
+async function loadSite(){
   try{
-    const res=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('מקומות')}&t=${Date.now()}`);
-    if(!res.ok)return;const rows=parseCSV(await res.text());if(rows.length<2)return;
+    const d=draft('otd-draft-site')||await getJSON('data/site.json');const t=d.texts||{},c=d.colors||{};
+    const set=(sel,v)=>{const el=document.querySelector(sel);if(el&&v!=null&&v!=='')el.textContent=v};
+    set('.hero h1',t.title);set('.hero .who',t.who);set('.hero .wrap>p',t.intro);
+    if(t.title)document.title=t.title;
+    const lg=document.querySelector('.logo span');if(lg&&t.title){lg.firstChild.textContent=t.title}
+    const lgs=document.querySelector('.logo small');if(lgs&&t.who)lgs.textContent=t.who;
+    for(const k in c){if(!c[k])continue;document.documentElement.style.setProperty('--'+k,DARK[k]?`light-dark(${c[k]},${DARK[k]})`:c[k])}
+    if(d.logo){const sv=document.querySelector('.logo svg');if(sv){const im=document.createElement('img');im.src=d.logo;im.alt='';im.style.cssText='height:40px;width:auto;display:block';sv.replaceWith(im)}}
+    if(c.hero){const h=document.querySelector('.hero');if(h)h.style.background=c.hero}
+    if(d.customCss){const st=document.createElement('style');st.textContent=d.customCss;document.head.appendChild(st)}
+  }catch(_){}
+}
+loadSite();
+async function loadPlaces(){
+  try{
+    const d=draft('otd-draft-places')||await getJSON('data/places.json');
     const out=[];
-    for(const c of rows.slice(1)){
-      const [id,show,name,typ,region,local,loc,short,text,facts,amen,see,notes,video,photos,pano]=c.map(x=>(x||'').trim());
-      if(!id||!name||(show!=='כן'&&!(PREV&&show==='לא')))continue;const type=TMAP[typ];if(!type)continue;
-      const m=loc.replace(/'/g,'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);if(!m)continue;
-      const f={};(facts||'').split(/[;\n]/).forEach(x=>{const i=x.indexOf(':');if(i>0)f[x.slice(0,i).trim()]=x.slice(i+1).trim()});
-      out.push({id,type,name,region,local:local==='כן',lat:+m[1],lon:+m[2],short,text,facts:f,amen:list(amen).length?list(amen):null,see:list(see).length?list(see):null,pano:PANO[id]||null,src:((notes||'').match(/https?:\/\/[^\s)]+/)||[])[0],srcName:/ואדי זרקא/.test(notes||'')?'מפת מעיינות ואדי זרקא של גבעת אור בנימין':'',hiddenRow:show!=='כן',soon:type==='game'&&/בנייה/.test(facts),video:video||'',panoUrl:(pano||'').trim(),photos:(photos||'').split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>/^https?:/.test(x)?x:'img/'+x.replace(/^img\//,''))});
+    for(const p of (d.places||[])){
+      if(p.status!=='published'&&!PREV)continue;
+      if(p.lat==null||p.lon==null||!TYPES[p.type]||!p.name)continue;
+      const f={};(p.facts||[]).forEach(([k,v])=>{if(k)f[k]=v});
+      const notes=p.notes||'';
+      out.push({id:p.id,type:p.type,name:p.name,region:p.region||'',local:!!p.local,lat:+p.lat,lon:+p.lon,short:p.short||'',text:p.text||'',facts:f,
+        amen:(p.amen&&p.amen.length)?p.amen:null,see:(p.see&&p.see.length)?p.see:null,pano:PANO[p.id]||null,
+        src:(notes.match(/https?:\/\/[^\s)]+/)||[])[0],srcName:/ואדי זרקא/.test(notes)?'מפת מעיינות ואדי זרקא של גבעת אור בנימין':'',
+        hiddenRow:p.status!=='published',soon:p.type==='game'&&/בנייה/.test(JSON.stringify(p.facts||[])),video:p.video||'',panoUrl:(p.panoUrl||'').trim(),
+        photos:(p.photos||[]).map(x=>/^https?:/.test(x)?x:'img/'+x.replace(/^img\//,''))});
     }
     if(!out.length)return;
     PLACES=out;renderStats();renderFilters();renderList();route();
   }catch(_){}
 }
-loadSheet();
+loadPlaces();
 /* ===== מזג האוויר בכוכב השחר (התחנה של נדב אלשיך) ===== */
 (async()=>{const el=document.getElementById('wxbox');try{
   const d=await (await fetch('https://nadaval56.github.io/weather-dashboard/weather-data.json?t='+Date.now())).json();
